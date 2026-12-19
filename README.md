@@ -1,7 +1,7 @@
 # OpesSemperDesigner
 
 Multi-provider agent plugins (Claude, OpenAI, Gemini and others) for anti-slop UX/UI design.
-Status: M1 skill core (instructions only; scanner and tooling come in later milestones). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
+Status: M2 design contract (skill plus a DESIGN.md checker; scanner and screenshots come in later milestones). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
 
 ## Develop
 
@@ -17,6 +17,20 @@ bun run check   # Biome, tsc, tests, build, Node smoke test
 The canonical skill is [`skills/anti-slop-design/SKILL.md`](skills/anti-slop-design/SKILL.md) (Agent Skills format), with
 [tells](skills/anti-slop-design/references/tells.md) and [directions](skills/anti-slop-design/references/directions.md) loaded on demand.
 Provider packaging and `npx skills add` arrive in M6, so copy the folder into your agent's skills directory for now.
+
+## Design contract
+
+Start from [`assets/DESIGN.md`](skills/anti-slop-design/assets/DESIGN.md) (Google DESIGN.md format, spec `alpha`, see
+[ADR-0003](docs/adr/0003-design-contract-format.md)), then:
+
+```sh
+bun run build
+node dist/infrastructure/cli/main.js check DESIGN.md            # exit 1 on contract errors or P0/P1 findings
+node dist/infrastructure/cli/main.js export DESIGN.md --format dtcg > tokens.json
+```
+
+Contrast under WCAG 2.2 AA between token pairs is an error. Read [AI literacy](docs/ai-literacy.md) for what the checks
+can and cannot tell you.
 
 ## Docs
 

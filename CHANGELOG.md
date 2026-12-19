@@ -19,3 +19,12 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - `biome.json`: `skills/**/*.md` excluded from the formatter so tables are not padded (smaller token cost for agents).
 - GRC checkpoint report for M1 in `docs/grc/reports/`.
 - Free security scanning: OSV-Scanner and OpenSSF Scorecard workflows, Dependabot version updates (Bun and GitHub Actions), and `docs/security/scanning.md` (tools, owner-only settings, GRC evidence rows for the M2 report). CodeQL runs through the repository's default setup.
+- M2 design contract: DESIGN.md reader for our subset of the Google DESIGN.md format (spec `alpha`, pinned to `google-labs-code/design.md` tag 0.5.0), JSON Schema `schemas/design-contract.v1.schema.json`, internal model, and DTCG 2025.10 export (ADR-0003).
+- Design-contract rules: WCAG 2 contrast of token pairs as a P0 error (FLR-01), unverifiable translucent pairs (DC-01), out-of-gamut colours (DC-02), section order (DC-03), unfilled template (DC-04), unrecorded reflex fonts (TYP-01).
+- `opessemper-design` CLI (`check`, `export --format dtcg`); exit 0 pass, 1 fail, 2 usage or file error.
+- `skills/anti-slop-design/assets/DESIGN.md` template; SKILL.md points to it and to the check command.
+- `SchemaValidator` port with an Ajv adapter, and `parseModelOutput`, a fail-closed JSON Schema gate for model output (start of gap G2).
+- `docs/ai-literacy.md` (gap G9).
+- CI step: `@google/design.md lint` as a conformance check on the template and valid fixtures.
+- Dependencies: `yaml` 2.9.1 and `ajv` 8.20.0 (runtime, bundled); `@google/design.md` 0.5.0 (dev only).
+- GRC checkpoint report for M2 in `docs/grc/reports/`.

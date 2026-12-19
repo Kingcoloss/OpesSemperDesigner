@@ -35,6 +35,8 @@ jobs:
         run: bun test
       - name: Build and Node smoke test
         run: bun run build && bun run smoke:node
+      - name: DESIGN.md conformance (@google/design.md lint, pinned 0.5.0)
+        run: bun run conformance
       - name: Dependency audit
         run: bun audit
 

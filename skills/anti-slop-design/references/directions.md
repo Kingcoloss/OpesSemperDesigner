@@ -119,7 +119,7 @@ treat any entry as the new default; each carries its own "Watch" line for the se
 - Motion: functional. Signature: annotated charts, zero-based axes, sources under every figure.
 - Watch: decorative dashboards with invented numbers; every figure needs a source or a placeholder label.
 
-## 4. Direction record (write once; fields until the DESIGN.md format is finalised)
+## 4. Direction record (write once, in the Overview of the DESIGN.md template)
 
 - Name, one emotion word, one look to avoid, product, audience, device.
 - Axis values from section 2, with the numbers used (base unit, scale ratio, radii, durations).

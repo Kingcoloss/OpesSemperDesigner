@@ -22,7 +22,8 @@ Precedence when rules conflict: user > Floor rules below > approved brief > this
    real content exists. Ask when the brief is ambiguous; otherwise infer and say what you inferred.
 2. **Direction.** Pick one named direction from `references/directions.md` and write it down once as the design
    contract: `DESIGN.md` (type, spacing, colour roles, radii, elevation, motion; tokens in OKLCH or CSS variables).
-   The DESIGN.md format is finalised in a later release; until then use the fields listed in the reference.
+   Start from `assets/DESIGN.md` (Google DESIGN.md format, spec `alpha`), then run
+   `opessemper-design check DESIGN.md` and fix every error before building pages.
    Pages consume the contract and never reinvent it.
 3. **Reference first.** Inspect real references the user supplies or that exist in the repo, extract measurable
    properties (sizes, ratios, spacing, colours), compare against them. Avoiding every banned pattern can still
@@ -86,8 +87,10 @@ date, colour, table or tree components). Anything not Baseline is progressive en
 - `references/tells.md`: severity-ranked tell catalogue. Each entry has why it reads as AI, a fix and how it is checked.
   Six or more distinct tells on one page make the page a "template" (P1 or worse).
 - `references/directions.md`: brief questions, axes, ten named directions, direction record, steering words.
+- `assets/DESIGN.md`: design contract template (grey placeholders, decision table).
 
 ## Tooling status
 
-The scanner, contrast validator, screenshot runner and reviewer commands ship in later releases. Until then
-the Floor and the catalogue are checked by hand and by reading the rendered page; report that honestly.
+`opessemper-design check` validates DESIGN.md: schema, references, WCAG contrast of token pairs (errors), unrecorded
+reflex fonts. The code scanner, screenshot runner and reviewer commands ship in later releases. Until then the rest
+of the Floor and the catalogue are checked by hand and by reading the rendered page; report that honestly.

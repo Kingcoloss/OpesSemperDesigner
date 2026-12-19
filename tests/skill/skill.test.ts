@@ -46,9 +46,9 @@ describe("SKILL.md (Agent Skills format)", () => {
 	});
 
 	test("every referenced file exists and is within budget", () => {
-		const links = [...source.matchAll(/`(references\/[\w.-]+)`/g)].map(
-			(m) => m[1] ?? "",
-		);
+		const links = [
+			...source.matchAll(/`((?:references|assets)\/[\w.-]+)`/g),
+		].map((m) => m[1] ?? "");
 		expect(links.length).toBeGreaterThan(0);
 		for (const link of links) {
 			expect(existsSync(join(SKILL_DIR, link))).toBe(true);

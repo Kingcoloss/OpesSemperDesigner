@@ -15,9 +15,13 @@
 	},
 	"main": "./dist/index.js",
 	"types": "./src/index.ts",
+	"bin": {
+		"opessemper-design": "./dist/infrastructure/cli/main.js"
+	},
 	"files": [
 		"dist",
-		"src"
+		"src",
+		"schemas"
 	],
 	"scripts": {
 		"lint": "biome lint .",
@@ -25,13 +29,19 @@
 		"format:check": "biome format .",
 		"typecheck": "tsc --noEmit",
 		"test": "bun test",
-		"build": "bun build ./src/index.ts --outdir ./dist --target node",
+		"build": "bun build ./src/index.ts ./src/infrastructure/cli/main.ts --root ./src --outdir ./dist --target node",
 		"smoke:node": "node ./scripts/node-smoke.mjs",
-		"check": "biome check . && tsc --noEmit && bun test && bun run build && node ./scripts/node-smoke.mjs"
+		"check": "biome check . && tsc --noEmit && bun test && bun run build && node ./scripts/node-smoke.mjs && bun run conformance",
+		"conformance": "bun ./scripts/design-md-conformance.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
+		"@google/design.md": "0.5.0",
 		"@types/bun": "1.5.0",
 		"typescript": "7.1.2"
+	},
+	"dependencies": {
+		"ajv": "8.20.0",
+		"yaml": "2.9.1"
 	}
 }
