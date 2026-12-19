@@ -273,7 +273,7 @@
       <ol>
         <li><b>รีวิวและ merge PR #4</b> ด้วยสิทธิ์ admin เหมือนรอบก่อน (คุณรีวิว PR ของบัญชีตัวเองไม่ได้)</li>
         <li><b>ยืนยัน 3 เรื่องใน ADR-0003</b> (ตอนนี้สถานะ Proposed): dependency runtime ใหม่ 2 ตัว <code>yaml</code> และ <code>ajv</code>; การตรวจที่เข้มกว่า spec (เช่น <code>borderColor</code> หรือชื่อสีอย่าง <code>red</code> เป็น error); ระดับความรุนแรงของกฎทั้ง 6 ข้อ</li>
-        <li><b>PR #3 (scanner ความปลอดภัย):</b> รีวิวและ merge แล้ว<b>เปิด Dependabot alerts และ security updates</b> ในหน้า Settings ของ repo (agent ตั้งเองไม่ได้) ดูข้อ 4 ส่วน “หลักฐานจาก PR #3”</li>
+        <li><b>เปิด Dependabot alerts และ security updates</b> (ต่อจาก PR #3 ที่ merge แล้ว) ในหน้า Settings ของ repo (agent ตั้งเองไม่ได้) ดูข้อ 4 ส่วน “หลักฐานจาก PR #3”</li>
         <li><b>ไม่บังคับ:</b> อนุญาต host <code>www.designtokens.org</code> และ <code>eur-lex.europa.eu</code> ใน environment ของโปรเจกต์ เพื่อให้ตรวจ DTCG export กับ schema ทางการ (G10) และตรวจข้อความ Art. 4 หลัง Omnibus (G5) ได้</li>
       </ol>
       <p class="small muted">ที่คุณตัดสินใจแล้ว (19 ธ.ค. 2026): ใช้รูปแบบ Google DESIGN.md เป็นแหล่งความจริง ส่งออกเป็น DTCG; ทำเอกสาร AI literacy ใน M2; merge PR #2 (M1) แล้ว</p>
@@ -470,12 +470,12 @@
 </section>
 
 <section aria-labelledby="h-scan">
-  <h2 id="h-scan">4b. หลักฐานจาก PR #3: scanner ความปลอดภัย <span class="muted small">(ยังไม่ merge)</span></h2>
-  <p class="plain">PR #3 เพิ่ม scanner ที่ทำงานอัตโนมัติ ไม่ได้ปิด milestone เอง จึงรวมผลไว้ในรายงานนี้ ทั้งหมดเสริม control C4, C5, C6 ไม่ได้นับเป็น control ใหม่</p>
+  <h2 id="h-scan">4b. หลักฐานจาก PR #3: scanner ความปลอดภัย <span class="muted small">(merge แล้ว, commit 0839bc8)</span></h2>
+  <p class="plain">PR #3 (merge เข้า main แล้ว) เพิ่ม scanner ที่ทำงานอัตโนมัติ ไม่ได้ปิด milestone เอง จึงรวมผลไว้ในรายงานนี้ ทั้งหมดเสริม control C4, C5, C6 ไม่ได้นับเป็น control ใหม่</p>
   <ul class="checks">
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ทำงานแล้ว</span><span>Static analysis: CodeQL (default setup) วิเคราะห์ PR #4 สำเร็จ (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50479485839">run 50479485839</a>) · ผลอยู่ในแท็บ Security ซึ่ง agent อ่านไม่ได้ (403) ให้เจ้าของดูว่ามี alert หรือไม่ · NIST SSDF PW.7</span></li>
-    <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>สแกน dependency ที่มีช่องโหว่: OSV-Scanner (<code>osv-scanner.yml</code>) เสริม <code>bun audit</code> ที่ผ่านแล้ว · มีผลเมื่อ merge PR #3 · SSDF PW.4</span></li>
-    <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>คะแนน supply chain: OpenSSF Scorecard (<code>scorecard.yml</code>) · คะแนนแรกหลัง merge</span></li>
+    <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>สแกน dependency ที่มีช่องโหว่: OSV-Scanner (<code>osv-scanner.yml</code>) เสริม <code>bun audit</code> ที่ผ่านแล้ว · ยังไม่มีลิงก์ผลรันแรกในรายงานนี้ · SSDF PW.4</span></li>
+    <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>คะแนน supply chain: OpenSSF Scorecard (<code>scorecard.yml</code>) · ยังไม่มีลิงก์คะแนนแรกในรายงานนี้</span></li>
     <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>กระบวนการอัปเดต dependency: Dependabot (<code>dependabot.yml</code>) · เป็น “ทำแล้ว” เมื่อเจ้าของเปิด alerts และ security updates · SSDF PS.3, RV.1</span></li>
     <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>Secret scanning + push protection ของ GitHub (ตรวจ settings 19 ธ.ค. 2026) และ gitleaks ใน CI</span></li>
   </ul>
