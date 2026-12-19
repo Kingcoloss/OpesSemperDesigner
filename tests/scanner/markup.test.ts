@@ -53,6 +53,14 @@ describe("JSX", () => {
 });
 
 describe("HTML-like templates", () => {
+	test("a comment ends where the browser ends it", () => {
+		expect(names("<!-- a --!><div>x</div><!-- b -->", "html")).toEqual(["div"]);
+		expect(names("<!--><p>x</p><!---><span>y</span>", "html")).toEqual([
+			"p",
+			"span",
+		]);
+	});
+
 	test("reads Vue, Svelte and Angular attribute forms", () => {
 		const [vue] = parseMarkup(
 			'<li @click.stop="go(a > b)" :class="{ x: y }">',

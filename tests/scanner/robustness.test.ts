@@ -32,6 +32,30 @@ describe("hostile input", () => {
 		expect(performance.now() - started).toBeLessThan(5_000);
 	});
 
+	// Regression tests for CodeQL js/polynomial-redos on PR #5: these took seconds (quadratic) before the fix.
+	const SPACES = " ".repeat(100_000);
+	test.each([
+		[
+			"spaces after a comment end in an ignore comment",
+			"r.css",
+			`a{outline:none} /* opessemper-ignore FLR-02: r */${SPACES}x\n`,
+		],
+		[
+			"spaces inside a streaming call",
+			"q.tsx",
+			`const r = s.getReader(${SPACES});\nexport const A = () => <div>{t}</div>;\n`,
+		],
+		[
+			"many HTML comments (each comment end is found in one pass)",
+			"p.html",
+			`${"<!---->".repeat(150_000)}<div onclick="go()">a</div>`,
+		],
+	])("%s is scanned in linear time", (_label, path, text) => {
+		const started = performance.now();
+		scanSources([{ path, text }], { threshold: "P1" });
+		expect(performance.now() - started).toBeLessThan(1_000);
+	});
+
 	test("a file cut short by the depth limit is listed as skipped", () => {
 		const [, path, text] = HOSTILE[2] ?? ["", "", ""];
 		const report = scanSources([{ path, text }], { threshold: "P1" });

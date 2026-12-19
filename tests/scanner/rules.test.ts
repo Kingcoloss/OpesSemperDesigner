@@ -143,6 +143,33 @@ describe("ignore comments", () => {
 		expect(problems[1]?.message).toContain("FLR-99");
 	});
 
+	test("a directive works in a file with Windows line endings", () => {
+		const text =
+			"a {\r\n  outline: none; /* opessemper-ignore FLR-02: focus ring is drawn by the parent */\r\n}\r\n";
+		const crlf = scanSources([{ path: "crlf.css", text }], {
+			threshold: "P3",
+		});
+		expect(crlf.findings).toEqual([]);
+		expect(crlf.suppressed.map((s) => s.reason)).toEqual([
+			"focus ring is drawn by the parent",
+		]);
+	});
+
+	test("the comment end is not part of the reason, including --!>", () => {
+		const text = [
+			"<!-- opessemper-ignore FLR-03: kiosk demo, keyboard not used --!>",
+			'<div onclick="go()">A</div>',
+			"<!-- opessemper-ignore FLR-03: kiosk demo, keyboard not used -->",
+			'<div onclick="go()">B</div>',
+		].join("\n");
+		const html = scanSources([{ path: "k.html", text }], { threshold: "P3" });
+		expect(html.findings).toEqual([]);
+		expect(html.suppressed.map((s) => s.reason)).toEqual([
+			"kiosk demo, keyboard not used",
+			"kiosk demo, keyboard not used",
+		]);
+	});
+
 	test("a file directive covers every finding of that rule in the file", () => {
 		const file = scan("ignore/whole-file.css");
 		expect(file.findings).toEqual([]);

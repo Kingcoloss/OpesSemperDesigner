@@ -20,8 +20,36 @@ export interface DirectiveProblem {
 	readonly message: string;
 }
 
-const DIRECTIVE = /opessemper-ignore(-file)?(?![\w-])(.*)$/;
-const BODY = /^([A-Z]{2,4}-\d{2}(?:\s*,\s*[A-Z]{2,4}-\d{2})*)\s*:\s*(.*)$/;
+// The rest of the line is read with string methods, not a pattern: lines are untrusted and up to 1 MiB,
+// and patterns such as `\s*\}?\s*$` backtrack polynomially on long runs of spaces (CodeQL js/polynomial-redos).
+const DIRECTIVE = /opessemper-ignore(-file)?(?![\w-])/;
+const RULE_ID = /^[A-Z]{2,4}-\d{2}$/;
+// HTML ends a comment at `-->` and also at `--!>`.
+const COMMENT_ENDS = ["*/", "-->", "--!>"] as const;
+
+/** Drops a trailing comment end, and the `}` of a JSX comment `{/* ... *\/}`. */
+function withoutCommentEnd(text: string): string {
+	const trimmed = text.trimEnd();
+	const inner = trimmed.endsWith("}")
+		? trimmed.slice(0, -1).trimEnd()
+		: trimmed;
+	const end = COMMENT_ENDS.find((e) => inner.endsWith(e));
+	return end ? inner.slice(0, -end.length) : trimmed;
+}
+
+/** `RULE-ID[, RULE-ID]: reason`, or undefined when the form is wrong. */
+function readBody(
+	text: string,
+): { rules: string[]; reason: string } | undefined {
+	const colon = text.indexOf(":");
+	if (colon < 0) return undefined;
+	const rules = text
+		.slice(0, colon)
+		.split(",")
+		.map((r) => r.trim());
+	if (!rules.every((r) => RULE_ID.test(r))) return undefined;
+	return { rules, reason: text.slice(colon + 1).trim() };
+}
 
 export function readDirectives(
 	text: string,
@@ -29,6 +57,7 @@ export function readDirectives(
 ): { directives: IgnoreDirective[]; problems: DirectiveProblem[] } {
 	const directives: IgnoreDirective[] = [];
 	const problems: DirectiveProblem[] = [];
+	// Lines are counted on "\n" like LineIndex; a CRLF file leaves "\r" at each line end, which trimming removes.
 	const lines = text.split("\n");
 	for (let index = 0; index < lines.length; index++) {
 		const source = lines[index] ?? "";
@@ -36,9 +65,10 @@ export function readDirectives(
 		if (!match) continue;
 		const line = index + 1;
 		const column = match.index + 1;
-		const rest = (match[2] ?? "").replace(/(\*\/|-->)\s*\}?\s*$/, "").trim();
-		const body = BODY.exec(rest);
-		if (!body?.[1]) {
+		const body = readBody(
+			withoutCommentEnd(source.slice(match.index + match[0].length)),
+		);
+		if (!body) {
 			problems.push({
 				line,
 				column,
@@ -47,9 +77,8 @@ export function readDirectives(
 			});
 			continue;
 		}
-		const rules = body[1].split(",").map((r) => r.trim());
+		const { rules, reason } = body;
 		const unknown = rules.filter((r) => !knownRules.has(r));
-		const reason = (body[2] ?? "").trim();
 		if (unknown.length > 0) {
 			problems.push({
 				line,

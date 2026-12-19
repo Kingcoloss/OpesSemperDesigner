@@ -119,8 +119,7 @@ class MarkupReader {
 			if (lt < 0) return;
 			i = lt;
 			if (text.startsWith("<!--", i)) {
-				const end = text.indexOf("-->", i + 4);
-				i = end < 0 ? text.length : end + 3;
+				i = commentEnd(text, i + 4);
 				continue;
 			}
 			const next = text[i + 1] ?? "";
@@ -430,4 +429,23 @@ function regexEnd(text: string, open: number): number {
 /** `<T,>` and `<T extends X>` in TSX are type parameters, not elements. */
 function isTypeParameterList(text: string, open: number): boolean {
 	return /^<[A-Za-z_$][\w$]*\s*(,|extends\s)/.test(text.slice(open, open + 80));
+}
+
+/**
+ * Where an HTML comment that opened before `from` ends, as browsers parse it: at `-->` or `--!>`,
+ * or at once for the abrupt `<!-->` and `<!--->`. An unclosed comment runs to the end of the text.
+ */
+function commentEnd(text: string, from: number): number {
+	if (text.startsWith(">", from)) return from + 1;
+	if (text.startsWith("->", from)) return from + 2;
+	// One pass from `from`: searching for each end marker separately would rescan the rest of the file per comment.
+	for (
+		let i = text.indexOf("--", from);
+		i >= 0;
+		i = text.indexOf("--", i + 1)
+	) {
+		if (text[i + 2] === ">") return i + 3;
+		if (text[i + 2] === "!" && text[i + 3] === ">") return i + 4;
+	}
+	return text.length;
 }

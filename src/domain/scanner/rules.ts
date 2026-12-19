@@ -737,16 +737,20 @@ function motionRule(source: ParsedSource, context: Context, raw: Raw[]): void {
 
 // ---------------------------------------------------------------- CMP-03 streamed output
 
-const STREAMING = [
-	/\buseChat\s*\(/,
-	/\buseCompletion\s*\(/,
-	/\buseAssistant\s*\(/,
-	/\bnew\s+EventSource\s*\(/,
-	/\.getReader\s*\(\s*\)/,
-	/text\/event-stream/,
-	/\bstreamText\s*\(/,
-	/\breadStreamableValue\s*\(/,
-	/\bstream\s*:\s*true\b/,
+// Each pattern carries its label, so the message never reprocesses matched text (which can hold long runs of spaces).
+const STREAMING: readonly {
+	readonly pattern: RegExp;
+	readonly label: string;
+}[] = [
+	{ pattern: /\buseChat\s*\(/, label: "useChat" },
+	{ pattern: /\buseCompletion\s*\(/, label: "useCompletion" },
+	{ pattern: /\buseAssistant\s*\(/, label: "useAssistant" },
+	{ pattern: /\bnew\s+EventSource\s*\(/, label: "new EventSource" },
+	{ pattern: /\.getReader\s*\(\s*\)/, label: ".getReader()" },
+	{ pattern: /text\/event-stream/, label: "text/event-stream" },
+	{ pattern: /\bstreamText\s*\(/, label: "streamText" },
+	{ pattern: /\breadStreamableValue\s*\(/, label: "readStreamableValue" },
+	{ pattern: /\bstream\s*:\s*true\b/, label: "stream: true" },
 ];
 
 function isLiveRegion(el: ParsedElement): boolean {
@@ -768,17 +772,18 @@ function streamingRule(
 	raw: Raw[],
 ): void {
 	if (context.liveRegion || source.elements.length === 0) return;
-	let first: RegExpExecArray | undefined;
-	for (const pattern of STREAMING) {
+	let first: { index: number; label: string } | undefined;
+	for (const { pattern, label } of STREAMING) {
 		const match = pattern.exec(source.text);
-		if (match && (!first || match.index < first.index)) first = match;
+		if (match && (!first || match.index < first.index))
+			first = { index: match.index, label };
 	}
 	if (!first) return;
 	raw.push({
 		rule: "CMP-03",
 		source,
 		offset: first.index,
-		message: `Streams model output (${first[0].replace(/\s*\($/, "").trim()}) but no scanned file has an aria-live="polite", role="log" or role="status" region, so screen readers miss the reply.`,
+		message: `Streams model output (${first.label}) but no scanned file has an aria-live="polite", role="log" or role="status" region, so screen readers miss the reply.`,
 	});
 }
 
