@@ -1,6 +1,6 @@
 # ADR-0004: Zero-dependency code-tell scanner
 
-- Status: Proposed (owner to confirm on the M3 PR)
+- Status: Accepted (owner confirmed 2026-12-19 on the M3 PR)
 - Date: 2026-12-19
 - Refs: project instructions B5.3, B1.1, B2, A3.11, A4.22, A4.27; milestone M3; `skills/anti-slop-design/references/tells.md`
 

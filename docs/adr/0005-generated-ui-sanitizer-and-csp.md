@@ -1,6 +1,6 @@
 # ADR-0005: Generated UI passes DOMPurify and renders under a closed CSP
 
-- Status: Proposed (owner to confirm on the M3 PR)
+- Status: Accepted (owner confirmed 2026-12-19 on the M3 PR)
 - Date: 2026-12-19
 - Refs: project instructions A4.19, A4.20, A4.24, A1.2; OWASP Top 10 for LLM Applications 2025 LLM05; OWASP ASVS 5.0.0
   1.2.2, 1.3.1, 1.3.4, 1.3.5, 3.4.3; gap G2 in the M2 GRC report; milestone M3

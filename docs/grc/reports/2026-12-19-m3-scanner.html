@@ -286,7 +286,7 @@
       <h3 id="h-asks">สิ่งที่ต้องให้คุณทำหรือตัดสินใจ</h3>
       <ol>
         <li><b>รีวิวและ merge PR #5</b> ด้วยสิทธิ์ admin เหมือนรอบก่อน</li>
-        <li><b>ยืนยัน ADR-0004</b> (การออกแบบ scanner: รายงานเฉพาะที่แน่ใจ, ignore comment ต้องมีเหตุผล, ระดับของแต่ละกฎ) <b>และ ADR-0005</b> (ใช้ DOMPurify 3.5.1 เป็น runtime dependency ใหม่ และ CSP ที่ปิดทุกอย่างยกเว้น style)</li>
+        <li><b>ยืนยัน ADR-0004</b> (การออกแบบ scanner: รายงานเฉพาะที่แน่ใจ, ignore comment ต้องมีเหตุผล, ระดับของแต่ละกฎ) <b>และ ADR-0005</b> (ใช้ DOMPurify 3.5.1 เป็น runtime dependency ใหม่ และ CSP ที่ปิดทุกอย่างยกเว้น style) (เจ้าของยืนยันแล้ว 2026-12-19: สถานะ Accepted)</li>
         <li><b>ไม่บังคับ:</b> ลองติดตั้ง hook ในโปรเจกต์จริงหนึ่งตัวตาม <code>docs/scanner.md</code> แล้วบอกผล เพราะผมทดสอบได้แค่กับ event ที่บันทึกไว้ ยังไม่ได้ลองใน Claude Code จริง</li>
       </ol>
       <p class="small muted">ที่คุณตัดสินใจหรือทำแล้ว (19 ธ.ค. 2026): ยืนยัน ADR-0003 และ merge PR #4 (M2); เปิด Dependabot alerts และ security updates</p>
@@ -642,8 +642,8 @@
     <li><b>เหตุการณ์ (incident):</b> ไม่มี ปัญหา 3 เรื่องถูกพบใน branch ก่อน merge และไม่เคย release: stack overflow เมื่อซ้อนลึก, regex ช้าแบบ polynomial (CodeQL), ignore comment ใช้ไม่ได้ในไฟล์ CRLF ทั้งหมดแก้แล้วพร้อม regression test บันทึกในความเสี่ยง R13</li>
     <li><b>การเปลี่ยนแปลง:</b> เพิ่ม scanner, รายงาน JSON และ SARIF, hook, ประตูกรอง UI และ CSP, คู่มือ scanner (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/5">PR #5</a>) SKILL.md เปลี่ยน 1 จุด (บอกให้ agent รัน scanner หลังแก้โค้ด UI) ซึ่งเป็นการเปลี่ยน prompt ที่มีผลต่อพฤติกรรม: ยังไม่มีชุด eval จึงไม่มีผลเทียบก่อน/หลัง (กฎ A3.13, A5.31) ไม่มีการเปลี่ยน model, provider หรือ data flow ออกนอกเครื่อง</li>
     <li><b>Dependency ใหม่:</b> <code>dompurify@3.5.1</code> (MPL-2.0 OR Apache-2.0, 0 dependency) ใน runtime; <code>jsdom@30.1.3</code>, <code>@types/jsdom@30.0.0</code>, <code>ajv-draft-04@1.0.0</code> (MIT) สำหรับ test เท่านั้น · jsdom 31.3.0 รันบน Bun 1.4 ไม่ได้ Dependabot จึงข้ามเวอร์ชัน 31 ขึ้นไปไว้ก่อน</li>
-    <li><b>การตัดสินใจของเจ้าของ:</b> ยืนยัน ADR-0003 และ merge PR #4 (19 ธ.ค. 2026) · รอยืนยัน: ADR-0004 (scanner) และ ADR-0005 (DOMPurify และ CSP)</li>
-    <li><b>การอนุมัติ PR #5:</b> รอเจ้าของ (OpesSemper Founder) · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
+    <li><b>การตัดสินใจของเจ้าของ:</b> ยืนยัน ADR-0003 และ merge PR #4 (19 ธ.ค. 2026) · ยืนยัน ADR-0004 (scanner) และ ADR-0005 (DOMPurify และ CSP) และสั่ง merge PR #5 ในฐานะ admin (19 ธ.ค. 2026)</li>
+    <li><b>การอนุมัติ PR #5:</b> เจ้าของ (OpesSemper Founder) อนุมัติ 19 ธ.ค. 2026 · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
     <li><b>ทบทวนครั้งถัดไป:</b> checkpoint M4 หรือ 19 มี.ค. 2027 แล้วแต่อย่างไหนถึงก่อน</li>
   </ul>
 </section>
