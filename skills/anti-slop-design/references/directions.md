@@ -14,16 +14,16 @@ treat any entry as the new default; each carries its own "Watch" line for the se
 
 ## 2. Axes (measurable, so candidates can be compared)
 
-| Axis        | Values                                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Density     | airy (base unit 8 px, section gap 64 px or more), balanced (base 8, gap 32 to 48), dense (base 4, row height 28 to 36 px) |
-| Scale ratio | quiet 1.125 to 1.2, balanced 1.25 to 1.333, loud 1.5 or more                                                              |
-| Type voice  | text serif, humanist sans, grotesque sans, geometric sans, slab, monospace, display serif                                 |
-| Shape       | square (0), tight (2 to 4 px), soft (8 to 12 px), pill (full)                                                             |
-| Elevation   | flat with rules, tonal surfaces, soft shadow, hard offset shadow                                                          |
-| Colour      | one accent, two accents, polychrome; light, dark or both; neutrals tinted or pure                                         |
-| Motion      | none, functional (120 to 180 ms ease-out), expressive (200 to 400 ms, reserved moments)                                   |
-| Imagery     | none, credited photography, illustration, data graphics, type only                                                        |
+| Axis | Values |
+| --- | --- |
+| Density | airy (base unit 8 px, section gap 64 px or more), balanced (base 8, gap 32 to 48), dense (base 4, row height 28 to 36 px) |
+| Scale ratio | quiet 1.125 to 1.2, balanced 1.25 to 1.333, loud 1.5 or more |
+| Type voice | text serif, humanist sans, grotesque sans, geometric sans, slab, monospace, display serif |
+| Shape | square (0), tight (2 to 4 px), soft (8 to 12 px), pill (full) |
+| Elevation | flat with rules, tonal surfaces, soft shadow, hard offset shadow |
+| Colour | one accent, two accents, polychrome; light, dark or both; neutrals tinted or pure |
+| Motion | none, functional (120 to 180 ms ease-out), expressive (200 to 400 ms, reserved moments) |
+| Imagery | none, credited photography, illustration, data graphics, type only |
 
 **Candidate rule:** two candidates are "genuinely different" when they differ on at least three axes. Changing only colour does not count.
 

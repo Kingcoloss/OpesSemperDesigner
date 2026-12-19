@@ -15,4 +15,5 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - M1 skill core: canonical `skills/anti-slop-design/SKILL.md` (Agent Skills format) with `references/tells.md` (58 severity-ranked tells) and `references/directions.md` (brief, axes, ten named directions).
 - `tests/skill/skill.test.ts`: frontmatter, size budget, link and catalogue structure checks; ADR-0002 (layout and budget); `docs/skill/sources.md` (licence check).
 - `SECURITY.md`: scope, private reporting route, response targets.
+- `biome.json`: `skills/**/*.md` excluded from the formatter so tables are not padded (smaller token cost for agents).
 - GRC checkpoint report for M1 in `docs/grc/reports/`.
