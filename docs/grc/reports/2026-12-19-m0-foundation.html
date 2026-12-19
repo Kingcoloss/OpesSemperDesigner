@@ -83,6 +83,7 @@
   .riskcount b { font-size: 1.125rem; margin-right: 4px; }
 
   /* Data flow */
+  .flow, .blocked { margin: 0; }
   .flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s4); align-items: center; }
   .zone { border: 2px solid var(--flow-local-edge); background: var(--flow-local); border-radius: var(--radius); padding: var(--s4); }
   .zone.ext { border-color: var(--flow-ext-edge); background: var(--flow-ext); }
@@ -259,7 +260,7 @@
 <section aria-labelledby="h-map">
   <h2 id="h-map">2. ระบบนี้คืออะไร และข้อมูลไหลไปที่ไหน <span class="muted small">(NIST: Map)</span></h2>
   <p class="plain">Plugin จะ<b>ทำงานบนเครื่องของผู้ใช้</b> ใช้ API key ของผู้ใช้เอง และไม่ส่งข้อมูลกลับมาที่โปรเจกต์ เราจึง<b>ไม่ได้เป็นผู้ควบคุมข้อมูลส่วนบุคคล</b> แต่ต้องบอกผู้ใช้ให้ชัดว่า prompt จะถูกส่งไปที่ผู้ให้บริการ AI ที่เขาเลือก</p>
-  <div class="flow" role="group" aria-label="แผนภาพการไหลของข้อมูล">
+  <figure class="flow" aria-label="แผนภาพการไหลของข้อมูล">
     <div class="zone">
       <h3>เครื่องของผู้ใช้</h3>
       <ul>
@@ -278,12 +279,12 @@
         <li>ก่อนเพิ่ม adapter ใหม่ เราจะทำ vendor record (M6)</li>
       </ul>
     </div>
-  </div>
-  <div class="blocked" role="group" aria-label="สิ่งที่ไม่มี: ไม่มีข้อมูลไหลกลับมาที่โปรเจกต์">
+  </figure>
+  <figure class="blocked" aria-label="สิ่งที่ไม่มี: ไม่มีข้อมูลไหลกลับมาที่โปรเจกต์">
     <div class="zone"><h3>เครื่องของผู้ใช้</h3><p class="small muted">ไม่มี telemetry, log หรือ storage ที่โปรเจกต์โฮสต์</p></div>
     <div class="arrow"><span class="line" aria-hidden="true">✕</span>ไม่มีข้อมูลส่งมา</div>
     <div class="zone"><h3>โปรเจกต์ OpesSemper (GitHub)</h3><p class="small muted">แจกจ่ายเฉพาะโค้ด open source</p></div>
-  </div>
+  </figure>
   <div class="verdicts">
     <div class="verdict">
       <p class="v">EU AI Act: ความเสี่ยงต่ำ (minimal risk)</p>
