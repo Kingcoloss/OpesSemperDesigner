@@ -1,0 +1,221 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:opessemper:schema:design-contract:v1",
+	"title": "Design contract token tree (our subset of DESIGN.md spec version alpha)",
+	"description": "Validates the merged YAML token tree of a DESIGN.md file before it becomes the internal model. Pinned upstream: google-labs-code/design.md tag 0.5.0 (commit 326ec860e51fce0241ce4d750df0fe880a374759). Stricter than upstream on purpose; see docs/adr/0003-design-contract-format.md.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["name"],
+	"properties": {
+		"version": { "const": "alpha" },
+		"name": { "type": "string", "minLength": 1, "maxLength": 120 },
+		"description": { "type": "string", "maxLength": 2000 },
+		"omitted": {
+			"type": "array",
+			"maxItems": 6,
+			"uniqueItems": true,
+			"items": {
+				"anyOf": [
+					{ "$ref": "#/$defs/tokenSection" },
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["section"],
+						"properties": {
+							"section": { "$ref": "#/$defs/tokenSection" },
+							"reason": { "type": "string", "maxLength": 500 }
+						}
+					}
+				]
+			}
+		},
+		"colors": { "$ref": "#/$defs/colorGroup" },
+		"typography": { "$ref": "#/$defs/typographyGroup" },
+		"rounded": { "$ref": "#/$defs/roundedGroup" },
+		"spacing": { "$ref": "#/$defs/spacingGroup" },
+		"motion": {
+			"type": "object",
+			"maxProperties": 64,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": { "$ref": "#/$defs/motion" }
+		},
+		"components": {
+			"type": "object",
+			"maxProperties": 256,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": { "$ref": "#/$defs/component" }
+		}
+	},
+	"$defs": {
+		"tokenSection": {
+			"enum": [
+				"colors",
+				"typography",
+				"rounded",
+				"spacing",
+				"motion",
+				"components"
+			]
+		},
+		"tokenName": {
+			"description": "a token name of letters, digits, - or _ (at most 64 characters)",
+			"type": "string",
+			"pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+		},
+		"reference": {
+			"description": "a token reference such as {colors.primary}",
+			"type": "string",
+			"maxLength": 256,
+			"pattern": "^\\{[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9][A-Za-z0-9_-]*){1,21}\\}$"
+		},
+		"color": {
+			"description": "a colour in hex, rgb(), hsl(), oklch() or oklab() (the full grammar is checked by the parser)",
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 128,
+			"pattern": "^(#[0-9A-Fa-f]+|[a-z]+\\([0-9A-Za-z.%, /+-]*\\)|[a-z]+)$"
+		},
+		"colorOrReference": {
+			"anyOf": [{ "$ref": "#/$defs/reference" }, { "$ref": "#/$defs/color" }]
+		},
+		"dimension": {
+			"description": "a number with a px, em or rem unit, such as 16px",
+			"type": "string",
+			"maxLength": 32,
+			"pattern": "^-?(\\d{1,6}(\\.\\d{1,6})?|\\.\\d{1,6})(px|em|rem)$"
+		},
+		"dimensionOrReference": {
+			"anyOf": [
+				{ "$ref": "#/$defs/reference" },
+				{ "$ref": "#/$defs/dimension" }
+			]
+		},
+		"duration": {
+			"description": "a duration in ms, such as 150ms",
+			"type": "string",
+			"maxLength": 16,
+			"pattern": "^\\d{1,5}(\\.\\d{1,3})?ms$"
+		},
+		"colorGroup": {
+			"type": "object",
+			"maxProperties": 256,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": {
+				"if": { "type": "object" },
+				"then": { "$ref": "#/$defs/colorGroup" },
+				"else": { "$ref": "#/$defs/colorOrReference" }
+			}
+		},
+		"roundedGroup": {
+			"type": "object",
+			"maxProperties": 64,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": {
+				"if": { "type": "object" },
+				"then": { "$ref": "#/$defs/roundedGroup" },
+				"else": { "$ref": "#/$defs/dimensionOrReference" }
+			}
+		},
+		"spacingGroup": {
+			"type": "object",
+			"maxProperties": 128,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": {
+				"if": { "type": "object" },
+				"then": { "$ref": "#/$defs/spacingGroup" },
+				"else": {
+					"anyOf": [
+						{ "$ref": "#/$defs/dimensionOrReference" },
+						{ "type": "number", "minimum": -10000, "maximum": 10000 }
+					]
+				}
+			}
+		},
+		"typographyGroup": {
+			"type": "object",
+			"maxProperties": 128,
+			"propertyNames": { "$ref": "#/$defs/tokenName" },
+			"additionalProperties": {
+				"if": {
+					"type": "object",
+					"additionalProperties": { "not": { "type": "object" } }
+				},
+				"then": { "$ref": "#/$defs/typography" },
+				"else": { "$ref": "#/$defs/typographyGroup" }
+			}
+		},
+		"typography": {
+			"type": "object",
+			"additionalProperties": false,
+			"minProperties": 1,
+			"properties": {
+				"fontFamily": {
+					"description": "font family names (letters, digits, spaces, commas, quotes, dots, hyphens)",
+					"type": "string",
+					"maxLength": 200,
+					"pattern": "^[\\p{L}\\p{N} ,'\"._-]+$"
+				},
+				"fontSize": { "$ref": "#/$defs/dimension" },
+				"fontWeight": {
+					"anyOf": [
+						{ "type": "integer", "minimum": 1, "maximum": 1000 },
+						{
+							"description": "a numeric font weight",
+							"type": "string",
+							"pattern": "^\\d{1,4}$"
+						}
+					]
+				},
+				"lineHeight": {
+					"anyOf": [
+						{ "$ref": "#/$defs/dimension" },
+						{ "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+					]
+				},
+				"letterSpacing": { "$ref": "#/$defs/dimension" },
+				"fontFeature": {
+					"description": "font-feature-settings values such as \"liga\" 0",
+					"type": "string",
+					"maxLength": 200,
+					"pattern": "^[A-Za-z0-9 ,\"'.-]+$"
+				},
+				"fontVariation": {
+					"description": "font-variation-settings values such as \"wght\" 450",
+					"type": "string",
+					"maxLength": 200,
+					"pattern": "^[A-Za-z0-9 ,\"'.-]+$"
+				}
+			}
+		},
+		"motion": {
+			"type": "object",
+			"additionalProperties": false,
+			"minProperties": 1,
+			"properties": {
+				"duration": { "$ref": "#/$defs/duration" },
+				"delay": { "$ref": "#/$defs/duration" },
+				"timingFunction": {
+					"description": "a CSS easing keyword, cubic-bezier(x1, y1, x2, y2) or steps(n[, position])",
+					"type": "string",
+					"maxLength": 120,
+					"pattern": "^(linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*-?[0-9.]+\\s*,\\s*-?[0-9.]+\\s*,\\s*-?[0-9.]+\\s*,\\s*-?[0-9.]+\\s*\\)|steps\\(\\s*[0-9]+\\s*(,\\s*(jump-start|jump-end|jump-none|jump-both|start|end)\\s*)?\\))$"
+				}
+			}
+		},
+		"component": {
+			"type": "object",
+			"additionalProperties": false,
+			"minProperties": 1,
+			"properties": {
+				"backgroundColor": { "$ref": "#/$defs/colorOrReference" },
+				"textColor": { "$ref": "#/$defs/colorOrReference" },
+				"typography": { "$ref": "#/$defs/reference" },
+				"rounded": { "$ref": "#/$defs/dimensionOrReference" },
+				"padding": { "$ref": "#/$defs/dimensionOrReference" },
+				"size": { "$ref": "#/$defs/dimensionOrReference" },
+				"height": { "$ref": "#/$defs/dimensionOrReference" },
+				"width": { "$ref": "#/$defs/dimensionOrReference" }
+			}
+		}
+	}
+}
