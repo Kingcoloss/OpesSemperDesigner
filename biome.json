@@ -15,6 +15,7 @@
 	},
 	"linter": {
 		"enabled": true,
+		"includes": ["**", "!tests/fixtures/**"],
 		"rules": {
 			"preset": "recommended"
 		}

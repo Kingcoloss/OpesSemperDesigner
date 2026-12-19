@@ -1,0 +1,8 @@
+/* Reset pasted without a replacement focus style. */
+button:focus {
+	outline: none;
+}
+
+.search-input {
+	outline: 0;
+}

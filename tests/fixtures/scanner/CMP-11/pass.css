@@ -1,0 +1,9 @@
+input:user-invalid {
+	border-color: #b00020;
+}
+input:not(:placeholder-shown):invalid {
+	border-color: #b00020;
+}
+.was-validated input:invalid {
+	border-color: #b00020;
+}
