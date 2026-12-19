@@ -27,3 +27,4 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - `docs/ai-literacy.md` (gap G9).
 - CI step: `@google/design.md lint` as a conformance check on the template and valid fixtures.
 - Dependencies: `yaml` 2.9.1 and `ajv` 8.20.0 (runtime, bundled); `@google/design.md` 0.5.0 (dev only).
+- GRC checkpoint report for M2 in `docs/grc/reports/`.
