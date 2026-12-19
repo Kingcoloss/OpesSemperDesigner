@@ -271,9 +271,9 @@
     <aside class="asks" aria-labelledby="h-asks">
       <h3 id="h-asks">สิ่งที่ต้องให้คุณทำหรือตัดสินใจ</h3>
       <ol>
-        <li><b>ตัดสินใจเรื่อง CODEOWNERS</b>: ตรวจ API แล้ว required status checks (<code>check</code>, <code>secret-scan</code>, แบบ strict) ตั้งครบแล้ว เหลือเพียง “code owner review” ที่เปิดไว้แต่ยังไม่มีไฟล์ CODEOWNERS จึงไม่มีผล ถ้าต้องการให้มีผล บอกได้ ผมจะเพิ่มไฟล์ให้ (gap G1 ส่วนที่เหลือ)</li>
+        <li><b>รีวิวและ merge PR #2</b>: ไม่มีข้อที่ต้องตั้งค่าเพิ่มแล้ว ตรวจ API: บังคับ PR + รีวิว 1 คน + status checks <code>check</code>, <code>secret-scan</code> ผมเพิ่มไฟล์ CODEOWNERS (<code>* @Kingcoloss</code>) ตามที่คุณอนุมัติ ไฟล์จะมีผลหลัง merge เพราะ GitHub อ่านจาก branch <code>main</code> ข้อควรรู้: เพราะ PR ถูกเปิดภายใต้บัญชีของคุณ คุณรีวิวของตัวเองไม่ได้ ต้อง merge ด้วยสิทธิ์ admin (ตั้งใจให้ข้ามได้ตาม R9) หรือมีผู้รีวิวคนที่สอง</li>
       </ol>
-      <p class="small muted">ที่คุณตัดสินใจแล้ว (19 ธ.ค. 2026): เปิด private vulnerability reporting; ตั้ง required status checks; ยืนยันงบขนาด SKILL.md ≤160 บรรทัด และ references ≤24 KB; ย้ายเอกสาร AI literacy ไปทำใน M2; ยกเว้น <code>skills/**/*.md</code> จาก Biome formatter</p>
+      <p class="small muted">ที่คุณตัดสินใจแล้ว (19 ธ.ค. 2026): เปิด private vulnerability reporting; ตั้ง required status checks; เพิ่ม CODEOWNERS; ยืนยันงบขนาด SKILL.md ≤160 บรรทัด และ references ≤24 KB; ย้ายเอกสาร AI literacy ไปทำใน M2; ยกเว้น <code>skills/**/*.md</code> จาก Biome formatter</p>
     </aside>
   </div>
 </section>
@@ -384,7 +384,7 @@
         <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C5 ควบคุม dependency และ supply chain (lockfile, audit, pin action)</span></li>
         <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C1 วงจรพัฒนา: เกณฑ์ M1 เขียนก่อนลงมือ, ADR-0002</span></li>
         <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C15 ตรวจที่มาและสิทธิ์ของเนื้อหา skill (<code>docs/skill/sources.md</code>) · ใหม่</span></li>
-        <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>C3 การจัดการการเปลี่ยนแปลง (PR + รีวิว 1 คน + CI บังคับก่อน merge แล้ว; admin ยังข้ามได้)</span></li>
+        <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>C3 การจัดการการเปลี่ยนแปลง (PR + รีวิว 1 คน + CI บังคับก่อน merge แล้ว; admin ยังข้ามได้ และมี CODEOWNERS)</span></li>
         <li><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span><span>C11 vendor record ของผู้ให้บริการ AI (เริ่ม M6)</span></li>
         <li><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span><span>C14 ความถูกต้องของ release: SBOM, provenance (M7)</span></li>
       </ul>
@@ -429,7 +429,7 @@
         <tbody>
           <tr><th scope="row">C1 Lifecycle และแผนงาน</th><td>GOVERN 1.4</td><td>Cl. 6.1, 8.1</td><td>A.8.25</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/1dde37617d75d362d245b5dcd9908de14150a410/docs/adr/0002-skill-layout-and-budget.md">ADR-0002</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/1dde37617d75d362d245b5dcd9908de14150a410/docs/planning/milestones.md">milestones.md</a></td></tr>
           <tr><th scope="row">C2 แยก provider หลัง port</th><td>MAP 4.1</td><td>Annex A.6</td><td>A.8.27</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50474285138">CI</a>, ADR-0001</td></tr>
-          <tr><th scope="row">C3 Change management</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/2">PR #2</a> (main บังคับ PR + รีวิว 1 คน + status checks <code>check</code>, <code>secret-scan</code>)</td></tr>
+          <tr><th scope="row">C3 Change management</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/2">PR #2</a> (main บังคับ PR + รีวิว 1 คน + CODEOWNERS + status checks <code>check</code>, <code>secret-scan</code>)</td></tr>
           <tr><th scope="row">C4 Quality gates</th><td>MEASURE 1.1</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50474285138">CI</a>, <code>tests/skill/</code></td></tr>
           <tr><th scope="row">C5 Supply chain</th><td>GOVERN 6.1, MAP 4.1</td><td>Annex A.10</td><td>A.5.21, A.8.8</td><td>CC9.2, CC7.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50474285138">CI</a> (M1 ไม่เพิ่ม dependency)</td></tr>
           <tr><th scope="row">C6 Secret scan, env config</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.4, A.8.12</td><td>CC6.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50474285138">CI secret-scan</a></td></tr>
@@ -478,7 +478,7 @@
       <li><span class="rid">R8</span><div><p><b>ผู้ใช้ไม่รู้ว่าข้อมูลไปที่ผู้ให้บริการ AI</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> แจ้งใน README และตอนติดตั้ง</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R5</span><div><p><b>Spec DESIGN.md (alpha) เปลี่ยน</b> แล้วทำให้ระบบพัง</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> pin revision + adapter + ADR · M2</p><p class="shift"><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span></p></div></li>
       <li><span class="rid">R7</span><div><p><b>อ้างการ comply เกินจริง</b> หรือจัดประเภทตามกฎหมายผิด</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> กติกาการใช้คำ + ทนายตรวจ</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
-      <li><span class="rid">R11</span><div><p><b>เนื้อหาใน <code>skills/</code> ถูกแก้ให้มีคำสั่งอันตราย</b> agent เชื่อ skill จึงเหมือนโค้ดที่รันด้วยสิทธิ์ของ agent · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> รีวิว PR ทุกครั้ง + branch protection + ขอบเขตใน SECURITY.md</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span> <span class="muted">รอ CODEOWNERS (G1)</span></p></div></li>
+      <li><span class="rid">R11</span><div><p><b>เนื้อหาใน <code>skills/</code> ถูกแก้ให้มีคำสั่งอันตราย</b> agent เชื่อ skill จึงเหมือนโค้ดที่รันด้วยสิทธิ์ของ agent · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> รีวิว PR ทุกครั้ง + branch protection + ขอบเขตใน SECURITY.md</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span> <span class="muted">CODEOWNERS เพิ่มแล้ว (มีผลหลัง merge)</span></p></div></li>
       <li><span class="rid">R10</span><div><p><b>Catalogue ล้าสมัยหรือคำแนะนำผิด</b> ทำให้ agent มั่นใจผิดๆ ว่างานดี · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> ทบทวนทุก release และวัดด้วย eval ที่ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span> <span class="muted">ทบทวนครั้งถัดไป: checkpoint M2</span></p></div></li>
       <li><span class="rid">R12</span><div><p><b>คัดลอกเนื้อหาที่มีลิขสิทธิ์</b> จาก repo ต้นแบบโดยไม่ตั้งใจ · ใหม่</p><p class="shift"><span class="pband b3">P3</span> → <span class="pband b3">P3</span> เขียนใหม่ทั้งหมด บันทึกวิธีและกติกาไว้ใน sources.md</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
     </ol>
@@ -509,7 +509,7 @@
   <p class="plain">ทุก milestone จบด้วย checkpoint และรายงาน GRC ฉบับใหม่ ป้ายสีแดงคือ gap ที่จะปิดใน milestone นั้น</p>
   <ol class="road">
     <li><span class="m">M0 Foundation</span><span class="t">รวมแล้ว (PR #1)</span><span class="grc">รายงาน M0</span></li>
-    <li class="now"><span class="m">M1 Skill core</span><span class="t">ตอนนี้ · รอรีวิว PR #2</span><span class="gap">G1 CODEOWNERS (ตัดสินใจ)</span><span class="grc">รายงานฉบับนี้</span></li>
+    <li class="now"><span class="m">M1 Skill core</span><span class="t">ตอนนี้ · รอรีวิว PR #2</span><span class="grc">รายงานฉบับนี้</span></li>
     <li><span class="m">M2 Design contract</span><span class="t">DESIGN.md, ตัวตรวจ contrast</span><span class="gap">G2 schema + sanitizer</span><span class="gap">G9 AI literacy</span></li>
     <li><span class="m">M3 Scanner</span><span class="t">หา tell ในโค้ด, SARIF</span><span class="gap">G2 (ต่อ)</span></li>
     <li><span class="m">M4 Visual</span><span class="t">screenshot 4 ขนาดจอ</span></li>
@@ -518,12 +518,12 @@
     <li><span class="m">M7 Eval + release</span><span class="t">ชุด eval, SBOM</span><span class="gap">G4 eval set</span><span class="gap">G6 SBOM, provenance</span></li>
   </ol>
   <details>
-    <summary>ดูรายละเอียด gap ทั้ง 9 ข้อ (ปิดแล้ว 3, เปิดอยู่ 6)</summary>
+    <summary>ดูรายละเอียด gap ทั้ง 9 ข้อ (ปิดแล้ว 4, เปิดอยู่ 5)</summary>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Gap</th><th scope="col">อ้างอิง</th><th scope="col">สิ่งที่ต้องทำ</th><th scope="col">กำหนด</th></tr></thead>
         <tbody>
-          <tr><th scope="row">G1 branch protection ของ main เกือบครบ</th><td>ISO 27001 A.8.32; SOC 2 CC8.1</td><td>ตั้งแล้ว (ตรวจ API): บังคับ PR + รีวิว 1 คน + status checks <code>check</code>, <code>secret-scan</code> แบบ strict · ยังขาด: ไฟล์ CODEOWNERS (code owner review เปิดไว้แต่ไม่มีผล) · admin ยังข้ามกฎได้ (<code>enforce_admins: false</code>) ซึ่งสอดคล้องกับการยอมรับ R9 ที่ผู้ดูแลมีคนเดียว</td><td>CODEOWNERS: เสนอก่อน merge M2</td></tr>
+          <tr><th scope="row">G1 branch protection ของ main</th><td>ISO 27001 A.8.32; SOC 2 CC8.1</td><td>ตั้งครบ (ตรวจ API): บังคับ PR + รีวิว 1 คน + status checks <code>check</code>, <code>secret-scan</code> แบบ strict + ไฟล์ CODEOWNERS (<code>* @Kingcoloss</code>) · admin ยังข้ามกฎได้ (<code>enforce_admins: false</code>) ตามการยอมรับ R9</td><td>ปิดแล้ว 19 ธ.ค. 2026 (CODEOWNERS มีผลหลัง merge PR #2)</td></tr>
           <tr><th scope="row">G2 ไม่มีการตรวจ output ของ model</th><td>NIST MEASURE 2.7; OWASP LLM05</td><td>JSON Schema 2020-12 + allowlist sanitizer + CSP</td><td>M2/M3</td></tr>
           <tr><th scope="row">G3 ไม่มี SECURITY.md</th><td>ISO 27001 A.5.24; NIST MANAGE 4.3; OpenSSF</td><td>เขียนนโยบาย</td><td>ปิดแล้ว: PR #2 + G8</td></tr>
           <tr><th scope="row">G4 ไม่มีชุด eval</th><td>NIST MEASURE 2.1; คำสั่งโปรเจกต์ A3.13, A5.35</td><td>ตัวอย่างดี/แย่แบบมีเวอร์ชัน บันทึกทุกรอบ · catalogue ID ใช้เป็นฐานได้ แต่ยังไม่ได้เริ่ม</td><td>M7 (เสนอเริ่มพร้อม fixture ของ M3)</td></tr>
@@ -560,7 +560,7 @@
     <li><b>เหตุการณ์ (incident):</b> ไม่มีในรอบนี้</li>
     <li><b>การเปลี่ยนแปลง:</b> เพิ่ม skill, references, SECURITY.md และ test (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/2">PR #2</a>; ปรับตามคำตอบเจ้าของแล้ว) นี่คือการเปลี่ยน “prompt” ครั้งแรกของโปรเจกต์ที่มีผลต่อพฤติกรรม agent จึงบันทึกไว้ว่า <b>ยังไม่มีชุด eval ฐาน</b> ไม่มีผลเทียบก่อน/หลัง (กฎ A3.13, A5.31) การ re-run การวัดผลทำได้เมื่อมี eval ที่ M7 ไม่มีการเปลี่ยน model, provider หรือ data flow</li>
     <li><b>Governance:</b> ใช้ project instructions (Part A, B) เป็นนโยบาย ผู้รับผิดชอบ ผู้นำด้าน security และผู้ดูแลคือคนเดียวกัน (R9) ไม่ต้องมี DPO ตามขอบเขตปัจจุบัน</li>
-    <li><b>การตัดสินใจของเจ้าของ (19 ธ.ค. 2026):</b> ยืนยันงบขนาดของ skill; ย้าย AI literacy ไป M2; ยกเว้น skills/**/*.md จาก Biome formatter; ตั้งค่า repo (private vulnerability reporting, branch protection พร้อม required status checks)</li>
+    <li><b>การตัดสินใจของเจ้าของ (19 ธ.ค. 2026):</b> ยืนยันงบขนาดของ skill; ย้าย AI literacy ไป M2; ยกเว้น skills/**/*.md จาก Biome formatter; ตั้งค่า repo (private vulnerability reporting, branch protection พร้อม required status checks, CODEOWNERS)</li>
     <li><b>การอนุมัติ PR #2:</b> รอเจ้าของ (OpesSemper Founder) · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
     <li><b>ทบทวนครั้งถัดไป:</b> checkpoint M2 หรือ 19 มี.ค. 2027 แล้วแต่อย่างไหนถึงก่อน</li>
   </ul>
