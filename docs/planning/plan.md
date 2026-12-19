@@ -44,7 +44,7 @@ A checkpoint is the end of a milestone (or of a numbered step the owner asks for
 
 - **M0 (this PR):** structure, toolchain, CI, docs, severity module, GRC baseline report.
 - **M1 next:** write the M1 brief (size budget for `SKILL.md`, tell catalogue format), check licences of source catalogues, then draft.
-- **M2 prerequisite:** pin a revision of `google-labs-code/design.md` and record it in ADR-0002.
+- **M2:** pinned `google-labs-code/design.md` tag 0.5.0 (spec `alpha`) and recorded it in ADR-0003, with the reader, validator, DTCG export and template.
 
 ## 6. Risks and assumptions
 
