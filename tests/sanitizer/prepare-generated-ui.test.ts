@@ -3,7 +3,10 @@ import { JSDOM } from "jsdom";
 import { DomPurifySanitizer } from "../../src/adapters/sanitizer/dompurify-sanitizer.ts";
 import type { HtmlSanitizer } from "../../src/application/ports/html-sanitizer.ts";
 import type { ModelResult } from "../../src/application/ports/model-provider.ts";
-import { prepareGeneratedUi } from "../../src/application/use-cases/prepare-generated-ui.ts";
+import {
+	type PreparedUi,
+	prepareGeneratedUi,
+} from "../../src/application/use-cases/prepare-generated-ui.ts";
 import {
 	PREVIEW_CSP,
 	PREVIEW_CSP_HEADER,
@@ -22,8 +25,8 @@ const sanitizer = new DomPurifySanitizer(
 );
 
 describe("prepareGeneratedUi", () => {
-	test("returns a sanitized document with the CSP first in <head>", () => {
-		const result = prepareGeneratedUi(
+	test("returns a sanitized document with the CSP first in <head>", async () => {
+		const result = await prepareGeneratedUi(
 			ok('<p onclick="x()">Hi</p><script>x()</script>'),
 			sanitizer,
 		);
@@ -58,8 +61,8 @@ describe("prepareGeneratedUi", () => {
 		expect(PREVIEW_CSP).not.toContain("frame-ancestors");
 	});
 
-	test("fails closed: oversized output, a throwing sanitizer, a provider error", () => {
-		const big = prepareGeneratedUi(ok("x".repeat(11)), sanitizer, 10);
+	test("fails closed: oversized output, a throwing sanitizer, a provider error", async () => {
+		const big = await prepareGeneratedUi(ok("x".repeat(11)), sanitizer, 10);
 		expect(big.ok).toBe(false);
 		const broken: HtmlSanitizer = {
 			id: "broken",
@@ -67,17 +70,27 @@ describe("prepareGeneratedUi", () => {
 				throw new Error("boom");
 			},
 		};
-		const failed = prepareGeneratedUi(ok("<p>x</p>"), broken);
-		expect(failed).toEqual({
+		const sanitizerFailed: PreparedUi = {
 			ok: false,
 			error: {
 				kind: "malformed_response",
 				message: "The sanitizer failed, so nothing is rendered.",
 				retryable: false,
 			},
-		});
+		};
+		expect(await prepareGeneratedUi(ok("<p>x</p>"), broken)).toEqual(
+			sanitizerFailed,
+		);
+		// A browser-side sanitizer is asynchronous (ADR-0006): a rejected promise fails closed too.
+		const rejecting: HtmlSanitizer = {
+			id: "rejecting",
+			sanitize: () => Promise.reject(new Error("browser closed")),
+		};
+		expect(await prepareGeneratedUi(ok("<p>x</p>"), rejecting)).toEqual(
+			sanitizerFailed,
+		);
 		const error = { kind: "timeout", message: "t", retryable: true } as const;
-		expect(prepareGeneratedUi({ ok: false, error }, sanitizer)).toEqual({
+		expect(await prepareGeneratedUi({ ok: false, error }, sanitizer)).toEqual({
 			ok: false,
 			error,
 		});

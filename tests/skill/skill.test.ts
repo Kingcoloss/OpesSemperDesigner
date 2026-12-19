@@ -104,7 +104,7 @@ describe("references/tells.md", () => {
 			for (const cell of [tell, why, fix]) {
 				expect((cell ?? "").length).toBeGreaterThan(8);
 			}
-			expect(check).toMatch(/^(code|render|review)( \(M3\))?$/);
+			expect(check).toMatch(/^(code|render|review)( \(M[34]\))?$/);
 		}
 	});
 

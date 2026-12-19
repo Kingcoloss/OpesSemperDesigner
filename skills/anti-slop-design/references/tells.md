@@ -9,7 +9,7 @@ P1 major, noticed by designers. P2 polish. P3 informational. Six or more distinc
 Any finding in checkout, account, booking or support is raised one level.
 
 **Check**: `code` = decidable from source, `render` = needs a rendered page, `review` = needs a person or a fresh-context reviewer.
-`(M3)` marks the rules the first scanner release implements. Entries are written for this project and are not copied from other catalogues.
+`(M3)` marks the rules the first scanner release implements; `(M4)` the part `opessemper-visual` measures (sideways scroll). Entries are written for this project and are not copied from other catalogues.
 
 Row format: ID, severity, tell, why it reads as AI, fix, check.
 
@@ -27,7 +27,7 @@ Row format: ID, severity, tell, why it reads as AI, fix, check.
 | FLR-08 | P0 | Login or recovery that needs a cognitive test, or blocks paste in password fields (3.3.8) | Anti-bot flourishes added to look secure | Allow paste and password managers, offer link or passkey sign-in | review |
 | FLR-09 | P0 | Invented facts: metrics, logos, testimonials, reviews, user counts, press mentions | Social-proof slots get plausible numbers | Use real data, mark placeholders visibly, or drop the section | review |
 | FLR-10 | P0 | Form that does not work: "Thank you" without a request, placeholder-only labels, silent errors | Demo forms are never wired | Wire the handler or label the page a prototype; visible labels; error text | review |
-| FLR-11 | P0 | Layout breaks at 390 px: sideways scroll, overlap, clipped text | Only the desktop render was looked at | Fluid layout; check 390, 768, 1280, 1440 | render |
+| FLR-11 | P0 | Layout breaks at 390 px: sideways scroll, overlap, clipped text | Only the desktop render was looked at | Fluid layout; check 390, 768, 1280, 1440 | render (M4) |
 | FLR-12 | P0 | Keyboard trap, or an action unreachable by keyboard (custom modal without Esc or focus return) | Custom widgets skip the keyboard contract | Use native `dialog` or a tested primitive; test Tab and Esc | review |
 
 ## Typography

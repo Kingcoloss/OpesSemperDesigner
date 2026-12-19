@@ -6,3 +6,9 @@ export const SCANNER_TOOL = {
 	rulesUri:
 		"https://github.com/Kingcoloss/OpesSemperDesigner/blob/main/docs/scanner.md",
 } as const;
+
+/** Identity written into visual reports. `version` must match package.json (tests/visual/visual-cli.test.ts). */
+export const VISUAL_TOOL = {
+	name: "opessemper-visual",
+	version: "0.0.1",
+} as const;

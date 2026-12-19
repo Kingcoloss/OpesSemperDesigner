@@ -80,7 +80,7 @@ assert.equal(
 );
 
 // G2: sanitizer and CSP gate on Node with jsdom.
-const prepared = prepareGeneratedUi(
+const prepared = await prepareGeneratedUi(
 	{
 		ok: true,
 		text: '<img src=x onerror="alert(1)"><p>ok</p>',
@@ -92,4 +92,29 @@ const prepared = prepareGeneratedUi(
 assert.ok(prepared.ok && !prepared.document.includes("onerror"));
 assert.ok(prepared.document.includes("<p>ok</p>"));
 assert.equal(prepared.csp, PREVIEW_CSP_HEADER);
+
+// M4 visual check: incomplete without a browser (exit 2), four screenshots with one (CI has Google Chrome).
+const visual = "dist/infrastructure/cli/visual-main.js";
+const page = "tests/fixtures/visual/app.html";
+const noBrowser = spawnSync("node", [
+	visual,
+	page,
+	"--browser",
+	"/nonexistent/chrome",
+]);
+assert.equal(noBrowser.status, 2);
+assert.match(noBrowser.stdout.toString(), /VISUAL VERIFICATION INCOMPLETE/);
+const shot = spawnSync("node", [
+	visual,
+	page,
+	"--format",
+	"json",
+	"--out",
+	".opessemper/node-smoke",
+]);
+assert.equal(shot.status, 0, `${shot.stdout}${shot.stderr}`);
+assert.deepEqual(
+	JSON.parse(shot.stdout.toString()).captures.map((c) => c.width),
+	[390, 768, 1280, 1440],
+);
 console.log("node smoke: ok");

@@ -1,3 +1,7 @@
+export {
+	type ChromiumOptions,
+	PlaywrightChromiumLauncher,
+} from "./adapters/browser/playwright-chromium.ts";
 export { DomPurifySanitizer } from "./adapters/sanitizer/dompurify-sanitizer.ts";
 export type {
 	ContractRead,
@@ -23,6 +27,13 @@ export type {
 	SchemaValidation,
 	SchemaValidator,
 } from "./application/ports/schema-validator.ts";
+export type {
+	BrowserLaunch,
+	BrowserLauncher,
+	Capture,
+	RenderResult,
+	VisualBrowser,
+} from "./application/ports/visual-browser.ts";
 export {
 	type ContractCheck,
 	checkDesignContract,
@@ -42,6 +53,10 @@ export {
 	type SourceFile,
 	scanSources,
 } from "./application/use-cases/scan-sources.ts";
+export {
+	type VisualReport,
+	verifyVisual,
+} from "./application/use-cases/verify-visual.ts";
 export {
 	type ColorParse,
 	type ContrastResult,
@@ -87,3 +102,10 @@ export {
 	type Severity,
 	severityFromRisk,
 } from "./domain/severity.ts";
+export {
+	type LayoutMeasure,
+	MAX_CAPTURE_HEIGHT,
+	sidewaysScrollFindings,
+	VIEWPORTS,
+	type Viewport,
+} from "./domain/visual/render-check.ts";

@@ -51,10 +51,14 @@ Rules, ignore comments, the GitHub Actions example and the optional Claude Code 
 Model-generated HTML is untrusted. `prepareGeneratedUi` passes it through an allowlist sanitizer (DOMPurify) and wraps
 it in a preview document with a deny-by-default Content Security Policy ([ADR-0005](docs/adr/0005-generated-ui-sanitizer-and-csp.md)).
 
+`opessemper-visual page.html` renders such a page in headless Chrome (sanitized, scripts and network off) and writes
+full-page screenshots at 390, 768, 1280 and 1440 px. Without a usable browser it reports "visual verification
+incomplete" and exits 2, never a pass. See [docs/visual.md](docs/visual.md) ([ADR-0006](docs/adr/0006-visual-verification.md)).
+
 ## Docs
 
 - [Milestones](docs/planning/milestones.md), [plan](docs/planning/plan.md), [severity scale](docs/planning/severity.md)
-- [Scanner guide](docs/scanner.md)
+- [Scanner guide](docs/scanner.md), [visual check guide](docs/visual.md)
 - [Architecture](src/README.md) and [ADRs](docs/adr/)
 - [GRC checkpoint reports](docs/grc/reports/) and [security policy](SECURITY.md)
 
