@@ -92,5 +92,9 @@ date, colour, table or tree components). Anything not Baseline is progressive en
 ## Tooling status
 
 `opessemper-design check` validates DESIGN.md: schema, references, WCAG contrast of token pairs (errors), unrecorded
-reflex fonts. The code scanner, screenshot runner and reviewer commands ship in later releases. Until then the rest
-of the Floor and the catalogue are checked by hand and by reading the rendered page; report that honestly.
+reflex fonts. After editing UI code, run `opessemper-scan` on the project root: it reports removed focus outlines,
+clickable `div`s, motion without reduced-motion handling, targets under 24 px, streamed output without a live region
+and `:invalid` styling before interaction. Record a deliberate choice on the line above with
+`opessemper-ignore RULE-ID: reason`; never add one only to pass. The screenshot runner and reviewer commands ship in
+later releases. Until then the rest of the Floor and the catalogue are checked by hand and by reading the rendered
+page; report that honestly.

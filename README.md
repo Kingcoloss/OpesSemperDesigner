@@ -1,7 +1,7 @@
 # OpesSemperDesigner
 
 Multi-provider agent plugins (Claude, OpenAI, Gemini and others) for anti-slop UX/UI design.
-Status: M2 design contract (skill plus a DESIGN.md checker; scanner and screenshots come in later milestones). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
+Status: M3 scanner (skill, a DESIGN.md checker and a code-tell scanner; screenshots come in M4). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
 
 ## Develop
 
@@ -32,9 +32,29 @@ node dist/infrastructure/cli/main.js export DESIGN.md --format dtcg > tokens.jso
 Contrast under WCAG 2.2 AA between token pairs is an error. Read [AI literacy](docs/ai-literacy.md) for what the checks
 can and cannot tell you.
 
+## Code-tell scanner
+
+`opessemper-scan` reads CSS, SCSS, HTML, Vue, Svelte, Astro, JSX and TSX and reports defaults the code makes certain:
+removed focus outlines, clickable `div`s, motion without `prefers-reduced-motion`, targets under 24 px, streamed output
+without `aria-live`, and `:invalid` before interaction. No dependencies; runs on Node 20+ and Bun.
+
+```sh
+node dist/infrastructure/cli/scan-main.js .                    # exit 1 on P0/P1 findings
+node dist/infrastructure/cli/scan-main.js . --format sarif > scan.sarif
+```
+
+Rules, ignore comments, the GitHub Actions example and the optional Claude Code post-edit hook are in
+[docs/scanner.md](docs/scanner.md) ([ADR-0004](docs/adr/0004-scanner.md)).
+
+## Generated UI
+
+Model-generated HTML is untrusted. `prepareGeneratedUi` passes it through an allowlist sanitizer (DOMPurify) and wraps
+it in a preview document with a deny-by-default Content Security Policy ([ADR-0005](docs/adr/0005-generated-ui-sanitizer-and-csp.md)).
+
 ## Docs
 
 - [Milestones](docs/planning/milestones.md), [plan](docs/planning/plan.md), [severity scale](docs/planning/severity.md)
+- [Scanner guide](docs/scanner.md)
 - [Architecture](src/README.md) and [ADRs](docs/adr/)
 - [GRC checkpoint reports](docs/grc/reports/) and [security policy](SECURITY.md)
 
