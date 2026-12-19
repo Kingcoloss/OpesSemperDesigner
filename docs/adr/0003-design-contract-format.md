@@ -1,6 +1,6 @@
 # ADR-0003: Design contract = Google DESIGN.md (pinned), our own schema, DTCG as export
 
-- Status: Proposed (owner reviews in the M2 PR)
+- Status: Accepted (owner confirmed 2026-12-19 on the M2 PR)
 - Date: 2026-12-19
 - Refs: project instructions B1.3, B5.2, A4.19, A4.22, A4.27, A5.31; milestone M2; research `research/design-contract-format.md`
 
