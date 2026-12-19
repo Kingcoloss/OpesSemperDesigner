@@ -50,6 +50,6 @@ A checkpoint is the end of a milestone (or of a numbered step the owner asks for
 
 Tracked in the risk register inside each GRC report (`docs/grc/reports/`). Key assumptions, to confirm with the owner when they matter:
 
-- Severity P3 (advisory) is added to the instructions' P0-P2 tell scale so that watch-list and informational items have a home; it never fails CI.
+- Severity P3 (advisory) extends the instructions' P0-P2 tell scale for watch-list and informational items; it never fails CI. Confirmed by the owner on 2026-12-19.
 - The provider port is defined in M0 but no real provider adapter is written until M6 (simplicity, A1.2).
 - MCP server is out of scope until a milestone asks for it; when added, stdio first (A4.26).

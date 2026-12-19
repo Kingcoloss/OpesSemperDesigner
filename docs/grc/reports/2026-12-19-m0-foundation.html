@@ -251,7 +251,7 @@
       <h3 id="h-asks">สิ่งที่ต้องให้คุณตัดสินใจ</h3>
       <ol>
         <li><b>เปิด branch protection บน <code>main</code></b>: บังคับให้ merge ผ่าน PR ที่ CI ผ่านแล้วเท่านั้น ต้องตั้งค่าใน GitHub เอง (gap G1)</li>
-        <li><b>ยอมรับความเสี่ยง R9 (มีผู้ดูแลคนเดียว)</b> ไว้ก่อน แล้วทบทวนอีกครั้งวันที่ 19 มี.ค. 2027 (gap G7)</li>
+        <li><b>ยอมรับความเสี่ยง R9 (มีผู้ดูแลคนเดียว)</b> <span class="chip st-verified"><i aria-hidden="true">✓</i>อนุมัติแล้ว 19 ธ.ค. 2026</span> ทบทวนอีกครั้ง 19 มี.ค. 2027 (G7 ปิดแล้ว)</li>
       </ol>
     </aside>
   </div>
@@ -395,7 +395,7 @@
       <li><span class="rid">R2</span><div><p><b>Output ของ AI ถูกนำไปแสดงผลตรงๆ</b> เช่นโค้ด UI ที่มีสคริปต์อันตราย</p><p class="shift"><span class="pband b0">P0</span> → <span class="pband b2">P2</span> ด้วย schema + sanitizer + CSP · M2/M3</p><p class="shift"><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span></p></div></li>
       <li><span class="rid">R1</span><div><p><b>Prompt injection</b> จากเว็บ ไฟล์ดีไซน์ หรือผลจาก MCP ที่ดึงมา</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> ถือเป็นข้อมูล ไม่ใช่คำสั่ง + test ใน eval · M5/M6</p><p class="shift"><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span></p></div></li>
       <li><span class="rid">R6</span><div><p><b>มั่นใจผิดๆ</b>: plugin บอกว่าผ่าน ทั้งที่ยังไม่ได้ตรวจหรือตรวจไม่เจอ</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> รายงาน “ยังตรวจไม่ครบ” แทนการบอกว่าผ่าน · M4/M7</p><p class="shift"><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span></p></div></li>
-      <li><span class="rid">R9</span><div><p><b>มีผู้ดูแลคนเดียว</b> ทั้งรีวิว รับมือเหตุ และ release</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b1">P1</span> ยอมรับไว้ก่อน ทบทวน 19 มี.ค. 2027</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>รอคุณอนุมัติ</span></p></div></li>
+      <li><span class="rid">R9</span><div><p><b>มีผู้ดูแลคนเดียว</b> ทั้งรีวิว รับมือเหตุ และ release</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b1">P1</span> ยอมรับไว้ก่อน ทบทวน 19 มี.ค. 2027</p><p class="shift"><span class="chip st-verified"><i aria-hidden="true">✓</i>อนุมัติแล้ว 19 ธ.ค. 2026</span></p></div></li>
       <li><span class="rid">R3</span><div><p><b>Dependency หรือ GitHub Action ถูกแทรกโค้ดร้าย</b></p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> lockfile, pin SHA, audit; SBOM ที่ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R4</span><div><p><b>API key หลุด</b> เข้า repo, log หรือ prompt</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> env เท่านั้น + gitleaks; ASVS L2 ที่ M6</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R8</span><div><p><b>ผู้ใช้ไม่รู้ว่าข้อมูลไปที่ผู้ให้บริการ AI</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> แจ้งใน README และตอนติดตั้ง</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
@@ -424,7 +424,7 @@
   <h2 id="h-road">6. แผนปิด gap ตาม milestone</h2>
   <p class="plain">ทุก milestone จบด้วย checkpoint และรายงาน GRC ฉบับใหม่ ป้ายสีแดงคือ gap ที่จะปิดใน milestone นั้น</p>
   <ol class="road">
-    <li class="now"><span class="m">M0 Foundation</span><span class="t">โครงสร้าง, CI, แผน · ตอนนี้</span><span class="gap">G1 branch protection (คุณ)</span><span class="gap">G7 อนุมัติ R9 (คุณ)</span><span class="grc">รายงาน GRC ฉบับนี้</span></li>
+    <li class="now"><span class="m">M0 Foundation</span><span class="t">โครงสร้าง, CI, แผน · ตอนนี้</span><span class="gap">G1 branch protection (คุณ)</span><span class="grc">รายงาน GRC ฉบับนี้</span></li>
     <li><span class="m">M1 Skill core</span><span class="t">SKILL.md, tell catalogue</span><span class="gap">G3 SECURITY.md</span><span class="gap">G5 ทนายตรวจ (ก่อน 0.1.0)</span></li>
     <li><span class="m">M2 Design contract</span><span class="t">DESIGN.md, ตัวตรวจ contrast</span><span class="gap">G2 schema + sanitizer</span></li>
     <li><span class="m">M3 Scanner</span><span class="t">หา tell ในโค้ด, SARIF</span><span class="gap">G2 (ต่อ)</span></li>
@@ -445,7 +445,7 @@
           <tr><th scope="row">G4 ไม่มีชุด eval</th><td>NIST MEASURE 2.1; คำสั่งโปรเจกต์ A3.13, A5.35</td><td>ตัวอย่างดี/แย่แบบมีเวอร์ชัน บันทึกทุกรอบ</td><td>M7 (เริ่มที่ M1)</td></tr>
           <tr><th scope="row">G5 สถานะทางกฎหมายยังเป็นการประเมินเบื้องต้น</th><td>EU AI Act Art. 4, 50; PDPA</td><td>ทนายตรวจ; ตรวจวันที่บน EUR-Lex ซ้ำ</td><td>ก่อน release สาธารณะ 0.1.0</td></tr>
           <tr><th scope="row">G6 ไม่มี SBOM, provenance, Scorecard</th><td>NIST SSDF PS.3; SLSA</td><td>ทำอัตโนมัติใน release workflow</td><td>M7</td></tr>
-          <tr><th scope="row">G7 การยอมรับ R9 ต้องได้รับอนุมัติ</th><td>NIST GOVERN 2.1</td><td>เจ้าของอนุมัติ ทบทวน 19 มี.ค. 2027</td><td>รอบนี้</td></tr>
+          <tr><th scope="row">G7 การยอมรับ R9 ต้องได้รับอนุมัติ</th><td>NIST GOVERN 2.1</td><td>เจ้าของอนุมัติ ทบทวน 19 มี.ค. 2027</td><td>ปิดแล้ว: เจ้าของอนุมัติ 19 ธ.ค. 2026</td></tr>
         </tbody>
       </table>
     </div>
