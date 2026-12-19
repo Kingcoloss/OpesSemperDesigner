@@ -1,0 +1,27 @@
+# Version updates for dependencies and pinned GitHub Actions (SHA pins stay pinned; Dependabot rewrites SHA and comment).
+# Security updates need the repository setting "Dependabot security updates" (owner), see docs/security/scanning.md.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      dev-dependencies:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        update-types: [minor, patch]

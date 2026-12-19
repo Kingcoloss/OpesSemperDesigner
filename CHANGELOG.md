@@ -18,3 +18,4 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - `.github/CODEOWNERS`: maintainer owns every path (makes the branch-protection code owner review effective).
 - `biome.json`: `skills/**/*.md` excluded from the formatter so tables are not padded (smaller token cost for agents).
 - GRC checkpoint report for M1 in `docs/grc/reports/`.
+- Free security scanning: OSV-Scanner and OpenSSF Scorecard workflows, Dependabot version updates (Bun and GitHub Actions), and `docs/security/scanning.md` (tools, owner-only settings, GRC evidence rows for the M2 report). CodeQL runs through the repository's default setup.
