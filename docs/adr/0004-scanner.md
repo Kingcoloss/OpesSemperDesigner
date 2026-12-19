@@ -57,9 +57,10 @@ FLR-04 (no reduced-motion), FLR-05 (target under 24 px), CMP-03 (streamed output
    Zero scanned files is never a pass.
 7. **Limits** (A4.22): 1 MiB per file, 10,000 files, 64 MiB per scan, nesting 256 levels (JS, JSX, CSS) and 32 levels
    of `:is()`/`:not()`. Anything over a limit is listed under `skipped`. Symbolic links are not followed; dependency,
-   build and dot directories are skipped. Hostile inputs that overflowed the stack during development, and the three regular expressions CodeQL
-   flagged as polynomial on the M3 PR, are regression tests (`tests/scanner/robustness.test.ts`). Untrusted line
-   text is cut with string methods, not patterns with adjacent quantifiers.
+   build and dot directories are skipped. Hostile inputs that overflowed the stack during development, and the three
+   regular expressions CodeQL flagged as polynomial on the M3 PR, are regression tests
+   (`tests/scanner/robustness.test.ts`). Untrusted line text is cut with string methods, not patterns with adjacent
+   quantifiers.
 8. **Post-edit hook.** `opessemper-scan hook` reads a Claude Code `PostToolUse` event on stdin (validated, 1 MiB cap),
    scans the whole project so cross-file rules give the same answer as CI, and reports only findings in the edited
    file, as `{"decision":"block","reason":...}` with exit 0. Paths outside the project and unsupported files are
