@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>GRC Report: OpesSemperDesigner 0.0.1, checkpoint M0 Foundation</title>
+<style>
+  /* Direction: plain audit ledger. System fonts because the report must render offline with a strict CSP (no font fetch). */
+  :root {
+    --ink: #1a1a1a;
+    --ink-muted: #4a4a4a;
+    --paper: #ffffff;
+    --rule: #c9c9c9;
+    --rule-strong: #1a1a1a;
+    --band: #f4f4f2;
+    --link: #0a4f8a;
+    --ok-ink: #0b5d33;   --ok-bg: #e6f2ea;
+    --info-ink: #0a4f8a; --info-bg: #e7eff7;
+    --warn-ink: #7a4600; --warn-bg: #fbf0dc;
+    --bad-ink: #9b1c12;  --bad-bg: #fae8e6;
+    --none-ink: #4a4a4a; --none-bg: #eeeeee;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+    --measure: 72ch;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Thai", sans-serif;
+  }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: var(--space-4); top: var(--space-4); background: var(--paper); padding: var(--space-2) var(--space-3); z-index: 1; }
+  header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-6); }
+  header { padding-top: var(--space-12); padding-bottom: var(--space-6); border-bottom: 2px solid var(--rule-strong); }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 var(--space-3); max-width: var(--measure); }
+  h2 { font-size: 1.25rem; margin: var(--space-12) 0 var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+  h3 { font-size: 1rem; margin: var(--space-6) 0 var(--space-2); }
+  p, li { max-width: var(--measure); }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; color: var(--ink-muted); }
+  .meta dt { font-weight: 600; color: var(--ink); }
+  .meta dd { margin: 0; }
+  .notice { border-left: 4px solid var(--warn-ink); background: var(--warn-bg); padding: var(--space-3) var(--space-4); margin: var(--space-6) 0 0; max-width: var(--measure); }
+  nav ol { columns: 2; column-gap: var(--space-8); padding-left: 1.25rem; margin: var(--space-4) 0 0; }
+  nav li { margin-bottom: var(--space-1); }
+  .table-wrap { overflow-x: auto; margin: var(--space-3) 0; border-top: 2px solid var(--rule-strong); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  caption { text-align: left; color: var(--ink-muted); padding: var(--space-2) 0; caption-side: bottom; font-size: 0.875rem; }
+  th, td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); }
+  thead th { font-weight: 600; white-space: nowrap; background: var(--band); }
+  tbody th { font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.875em; background: var(--band); padding: 0 var(--space-1); border-radius: 2px; }
+  .tag { display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 0 var(--space-2); border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+  .s-verified { color: var(--ok-ink); background: var(--ok-bg); }
+  .s-implemented { color: var(--info-ink); background: var(--info-bg); }
+  .s-progress { color: var(--warn-ink); background: var(--warn-bg); }
+  .s-none { color: var(--none-ink); background: var(--none-bg); }
+  .s-gap, .p0 { color: var(--bad-ink); background: var(--bad-bg); }
+  .p1 { color: var(--warn-ink); background: var(--warn-bg); }
+  .p2 { color: var(--info-ink); background: var(--info-bg); }
+  .p3 { color: var(--none-ink); background: var(--none-bg); }
+  .summary-list li { margin-bottom: var(--space-2); }
+  footer { margin-top: var(--space-12); padding-top: var(--space-6); padding-bottom: var(--space-12); border-top: 2px solid var(--rule-strong); color: var(--ink-muted); font-size: 0.875rem; }
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: var(--space-4); padding-right: var(--space-4); }
+    nav ol { columns: 1; }
+    h1 { font-size: 1.5rem; }
+  }
+  @media print {
+    a { color: var(--ink); }
+    .skip, nav { display: none; }
+    h2 { break-after: avoid; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to report</a>
+<header>
+  <h1>GRC Report: OpesSemperDesigner 0.0.1, checkpoint M0 Foundation</h1>
+  <dl class="meta">
+    <dt>Period</dt><dd>2026-12-19 to 2026-12-19 (project start to checkpoint M0)</dd>
+    <dt>Report date</dt><dd><time datetime="2026-12-19">19 December 2026</time></dd>
+    <dt>Author</dt><dd>Claude (prepared for OpesSemper Founder)</dd>
+    <dt>Accountable owner</dt><dd>OpesSemper Founder (<code>Kingcoloss</code>)</dd>
+    <dt>Status</dt><dd><span class="tag s-progress">Draft</span> awaiting owner review</dd>
+    <dt>Evidence</dt><dd><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/1">PR #1</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run 50468305523 (success)</a></dd>
+  </dl>
+  <p class="notice">Self-assessed engineering report, not legal advice. No certification, attestation or compliance has been issued. Frameworks are “mapped to” or “self-assessed against” as stated, scope M0 only. Rows marked <em>Legal</em> need counsel review before any external use.</p>
+</header>
+
+<main id="main">
+<nav aria-labelledby="toc-h">
+  <h2 id="toc-h">Contents</h2>
+  <ol>
+    <li><a href="#s1">Executive summary</a></li>
+    <li><a href="#s2">Scope and context (Map)</a></li>
+    <li><a href="#s3">Governance (Govern)</a></li>
+    <li><a href="#s4">Risk register (Manage)</a></li>
+    <li><a href="#s5">Control status and framework mapping</a></li>
+    <li><a href="#s6">Measurement results (Measure)</a></li>
+    <li><a href="#s7">Privacy and data protection</a></li>
+    <li><a href="#s8">Incidents and changes</a></li>
+    <li><a href="#s9">Gaps and action plan</a></li>
+    <li><a href="#s10">Attestations and approvals</a></li>
+    <li><a href="#s11">Sources and evidence index</a></li>
+  </ol>
+</nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. Executive summary</h2>
+<p><strong>Posture:</strong> the engineering controls that can exist before any feature code are in place and verified by CI (layered architecture with an enforced dependency rule, strict types, tests, dependency audit, secret scan, SHA-pinned actions). AI-specific controls (output validation, sanitizer, evaluation set, provider vetting) are not started because no model-facing code exists yet; they are planned in M2 to M7 and reported here as gaps.</p>
+<h3>Top 3 risks</h3>
+<ol class="summary-list">
+  <li><strong>R2 Untrusted model output reaches HTML/CSS</strong> (<span class="tag p0">P0</span> inherent): owner OpesSemper Founder, control due with the first generated-UI path (M2/M3).</li>
+  <li><strong>R1 Prompt injection through fetched content</strong> (<span class="tag p1">P1</span> inherent): owner OpesSemper Founder, due M5/M6 with tool-calling flows.</li>
+  <li><strong>R6 False assurance from the plugin's own checks</strong> (<span class="tag p1">P1</span> inherent): owner OpesSemper Founder, due M4 (render check reports “incomplete” instead of pass) and M7 (eval set).</li>
+</ol>
+<h3>Frameworks in scope and claim level</h3>
+<div class="table-wrap">
+<table>
+  <caption id="cap-fw">Claim level per framework, scope M0, dated 2026-12-19.</caption>
+  <thead><tr><th scope="col">Framework</th><th scope="col">Role in this report</th><th scope="col">Claim level</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">NIST AI RMF 1.0 + NIST AI 600-1</th><td>Backbone (Govern, Map, Measure, Manage)</td><td>Self-assessed against, partial</td></tr>
+    <tr><th scope="row">ISO/IEC 42001:2023</th><td>Mapped control set</td><td>Mapped to; no AIMS certification sought</td></tr>
+    <tr><th scope="row">ISO/IEC 27001:2022</th><td>Mapped control set (Annex A)</td><td>Mapped to; no certification sought</td></tr>
+    <tr><th scope="row">SOC 2 (Security criteria)</th><td>Mapped control set</td><td>Mapped to; no attestation sought</td></tr>
+    <tr><th scope="row">EU AI Act</th><td>Legal classification</td><td>Provisional self-assessment; <em>Legal</em>, counsel review needed</td></tr>
+    <tr><th scope="row">Thai PDPA</th><td>Legal role check</td><td>Provisional self-assessment; <em>Legal</em>, counsel review needed</td></tr>
+    <tr><th scope="row">OpenSSF Best Practices badge</th><td>Target public signal</td><td>Not applied for yet (planned M7)</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Scope and context (Map)</h2>
+<ul>
+  <li><strong>System:</strong> open-source plugins and tooling (skill files, design-contract validator, code-tell scanner, screenshot check, critique loop) that guide AI coding agents toward accessible, product-specific UX/UI. At M0 the repository holds only the architecture skeleton, severity module, a provider port and a recorded (offline) provider.</li>
+  <li><strong>Intended use:</strong> developers and designers run it locally inside their own agent host. <strong>Not intended:</strong> automated decisions about people, hosted service, collection of end-user data.</li>
+  <li><strong>Users:</strong> developers and designers worldwide (global open source).</li>
+  <li><strong>Data:</strong> design files, source code and prompts on the user's own machine. Scope decision (instructions A5.36): local-only, bring-your-own-key, no telemetry, no logs or hosted storage by the project.</li>
+  <li><strong>AI providers and models:</strong> none integrated at M0. Planned: Claude, OpenAI, Gemini and others through one <code>ModelProvider</code> port (M6), each with a vendor record before adding (instructions A5.33).</li>
+  <li><strong>EU AI Act classification (provisional, <em>Legal</em>):</strong> not prohibited; not high-risk (design assistance is not an Annex III use and the tool is not a safety component under Annex I); therefore minimal risk, with Art. 50 transparency to be checked once output generation ships, and Art. 4 AI literacy addressed through documentation. Role: the project distributes tooling; the user deploys it with a third-party model, so provider/deployer roles need counsel confirmation. Dates as recorded on 2026-12-19, not re-verified on EUR-Lex for this report: Omnibus Reg. (EU) 2026/1744 in force 27 Jul 2026; Art. 50 from 2 Aug 2026; high-risk Annex III 2 Dec 2027, Annex I 2 Aug 2028.</li>
+  <li><strong>PDPA role (provisional, <em>Legal</em>):</strong> the project processes no personal data and is not a data controller while the local-only scope holds. Users who send prompts to an overseas provider act on their own behalf; documentation must tell them this.</li>
+  <li><strong>Interested parties:</strong> users (want accessible, non-generic output and no data leakage), contributors (clear rules), AI providers (terms of use), regulators in markets where users deploy output.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Governance (Govern)</h2>
+<ul>
+  <li><strong>Policy:</strong> project instructions (Part A development controls, Part B feature rules), dated 2026-12-19, mirrored in project research files. A repository-level <code>SECURITY.md</code> and AI use policy do not exist yet (gap G3).</li>
+  <li><strong>Roles:</strong> accountable owner, security lead and maintainer are all OpesSemper Founder. No DPO required under current scope. Single-person ownership is recorded as risk R9.</li>
+  <li><strong>Decision records:</strong> <a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/claude/project-thread-xgnvhq/docs/adr/0001-clean-architecture.md">ADR-0001 Clean Architecture</a>.</li>
+  <li><strong>Severity scale:</strong> one P0 to P3 scale for design findings, risk register and incidents (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/claude/project-thread-xgnvhq/docs/planning/severity.md">severity.md</a>), implemented and unit-tested.</li>
+  <li><strong>AI literacy:</strong> not started; planned as user-facing docs in M1 (what the plugin does, that prompts go to the chosen provider, that checks can miss issues).</li>
+  <li><strong>Third-party and supply chain:</strong> 3 direct dev dependencies (Biome, TypeScript, Bun types), lockfile committed, GitHub Actions pinned by commit SHA, <code>bun audit</code> in CI. SBOM, provenance and Scorecard planned for M7.</li>
+  <li><strong>Checkpoint rule:</strong> a GRC report in HTML is produced after every checkpoint (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/claude/project-thread-xgnvhq/docs/planning/plan.md">plan.md section 3</a>).</li>
+</ul>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Risk register (Manage)</h2>
+<p>Score = likelihood x impact (1 to 5 each); band per severity.md: 15+ P0, 10 to 14 P1, 5 to 9 P2, under 5 P3. Residual is the expected level once the planned treatment is verified. All risks are owned by OpesSemper Founder; next review at checkpoint M1 or 2027-03-19, whichever comes first.</p>
+<div class="table-wrap">
+<table>
+  <caption id="cap-risk">Risk register at checkpoint M0. L = likelihood, I = impact.</caption>
+  <thead><tr><th scope="col">ID</th><th scope="col">Risk</th><th scope="col" class="num">L</th><th scope="col" class="num">I</th><th scope="col">Inherent</th><th scope="col">Treatment</th><th scope="col">Residual</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">R1</th><td>Prompt injection via fetched web pages, design files, screenshots, MCP results (LLM01)</td><td class="num">3</td><td class="num">4</td><td><span class="tag p1">P1 (12)</span></td><td>Mitigate: treat fetched content as data; no permission changes from content; injection tests in eval set</td><td><span class="tag p2">P2</span></td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">R2</th><td>Raw model output rendered or executed (LLM05): XSS, inline handlers, <code>javascript:</code> URLs in generated UI</td><td class="num">4</td><td class="num">4</td><td><span class="tag p0">P0 (16)</span></td><td>Mitigate: JSON Schema validation before use; allowlist sanitizer; CSP on generated pages</td><td><span class="tag p2">P2</span></td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">R3</th><td>Compromised dependency or GitHub Action</td><td class="num">2</td><td class="num">5</td><td><span class="tag p1">P1 (10)</span></td><td>Mitigate: lockfile, SHA-pinned actions, <code>bun audit</code>; later SBOM, provenance, Scorecard</td><td><span class="tag p2">P2</span></td><td><span class="tag s-progress">In progress</span></td></tr>
+    <tr><th scope="row">R4</th><td>API keys or secrets committed, logged or placed in prompts</td><td class="num">2</td><td class="num">5</td><td><span class="tag p1">P1 (10)</span></td><td>Mitigate: env-only config, gitleaks in CI, no key logging rule; ASVS L2 for key handling in M6</td><td><span class="tag p2">P2</span></td><td><span class="tag s-progress">In progress</span></td></tr>
+    <tr><th scope="row">R5</th><td>Google DESIGN.md spec (alpha) changes and breaks the contract format</td><td class="num">4</td><td class="num">2</td><td><span class="tag p2">P2 (8)</span></td><td>Mitigate: pin revision, parse behind one adapter into own JSON Schema, ADR-0002</td><td><span class="tag p3">P3</span></td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">R6</th><td>False assurance: plugin or agent reports a design as accessible or verified when checks did not run or missed issues</td><td class="num">3</td><td class="num">4</td><td><span class="tag p1">P1 (12)</span></td><td>Mitigate: “incomplete” result when rendering is unavailable; never claim unrun verification; eval set with accessibility regressions</td><td><span class="tag p2">P2</span></td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">R7</th><td>Over-claiming compliance or misclassifying under EU AI Act / PDPA</td><td class="num">2</td><td class="num">4</td><td><span class="tag p2">P2 (8)</span></td><td>Mitigate: claim-level wording rule, dated legal statements, counsel review before external reports</td><td><span class="tag p3">P3</span></td><td><span class="tag s-implemented">Implemented</span></td></tr>
+    <tr><th scope="row">R8</th><td>Users unaware that prompts and design files go to their chosen provider (data residency, training use)</td><td class="num">3</td><td class="num">3</td><td><span class="tag p2">P2 (9)</span></td><td>Mitigate: disclosure in README and install flow; per-provider vendor record</td><td><span class="tag p3">P3</span></td><td><span class="tag s-progress">In progress</span></td></tr>
+    <tr><th scope="row">R9</th><td>Single maintainer: review, incident response and release depend on one person</td><td class="num">4</td><td class="num">3</td><td><span class="tag p1">P1 (12)</span></td><td>Accept for now with review date 2027-03-19; mitigate later with fresh-context AI review and contributors</td><td><span class="tag p1">P1</span></td><td><span class="tag s-progress">In progress</span> owner approval needed</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Control status and framework mapping</h2>
+<p>One table maps each control to all frameworks (instructions A5.28). Mappings are the author's reading of the frameworks, to be checked by the owner. A row with no evidence is reported as a gap.</p>
+<div class="table-wrap">
+<table>
+  <caption id="cap-ctl">Controls at checkpoint M0. Owner for every row: OpesSemper Founder. Review date: checkpoint M1.</caption>
+  <thead><tr><th scope="col">Control</th><th scope="col">NIST AI RMF</th><th scope="col">ISO 42001</th><th scope="col">ISO 27001:2022</th><th scope="col">SOC 2</th><th scope="col">Law</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">C1 Secure development lifecycle and planning (12207:2026 stages, acceptance criteria before code)</th><td>GOVERN 1.4</td><td>Cl. 6.1, 8.1</td><td>A.8.25</td><td>CC8.1</td><td>n/a</td><td><span class="tag s-implemented">Implemented</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/blob/claude/project-thread-xgnvhq/docs/planning/plan.md">plan.md</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/milestones">milestones</a></td></tr>
+    <tr><th scope="row">C2 Architecture: provider isolation behind one port, enforced dependency rule</th><td>MAP 4.1</td><td>Annex A.6 (life cycle)</td><td>A.8.27</td><td>CC8.1</td><td>n/a</td><td><span class="tag s-verified">Verified</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run</a>, ADR-0001</td></tr>
+    <tr><th scope="row">C3 Change management: reviewed PRs, green CI, Conventional Commits, changelog</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>n/a</td><td><span class="tag s-progress">In progress</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/1">PR #1</a>; branch protection not yet set (G1)</td></tr>
+    <tr><th scope="row">C4 Automated quality gates: lint, format, strict types, tests, Node smoke test</th><td>MEASURE 1.1</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.1</td><td>n/a</td><td><span class="tag s-verified">Verified</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run</a> (35 tests pass)</td></tr>
+    <tr><th scope="row">C5 Dependency and supply-chain control (lockfile, audit, SHA-pinned actions)</th><td>GOVERN 6.1, MAP 4.1</td><td>Annex A.10</td><td>A.5.21, A.8.8</td><td>CC9.2, CC7.1</td><td>n/a</td><td><span class="tag s-verified">Verified</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run</a> (<code>bun audit</code>: 0 vulnerabilities)</td></tr>
+    <tr><th scope="row">C6 Secret scanning and env-only configuration</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.4, A.8.12</td><td>CC6.1</td><td>n/a</td><td><span class="tag s-verified">Verified</span></td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run</a> (gitleaks job)</td></tr>
+    <tr><th scope="row">C7 Unified severity and risk scoring</th><td>MANAGE 1.2</td><td>Cl. 6.1.2, 8.2</td><td>Cl. 6.1.2</td><td>CC3.2</td><td>n/a</td><td><span class="tag s-verified">Verified</span></td><td>severity.md + <code>tests/unit/severity.test.ts</code></td></tr>
+    <tr><th scope="row">C8 Provider contract: one schema, fail closed on malformed responses, no live calls in CI</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.29</td><td>CC7.1</td><td>n/a</td><td><span class="tag s-implemented">Implemented</span></td><td><code>tests/contract/</code> (recorded provider only; real adapters M6)</td></tr>
+    <tr><th scope="row">C9 Model-output validation and UI sanitizer (LLM05)</th><td>MEASURE 2.7, MANAGE 1.3</td><td>Annex A.6</td><td>A.8.28</td><td>CC7.1</td><td>EU AI Act Art. 15 (only if high-risk; not applicable)</td><td><span class="tag s-gap">Gap</span></td><td>None; due M2/M3</td></tr>
+    <tr><th scope="row">C10 Evaluation set and recorded eval runs (anti-slop, unsafe output, accessibility, prompt injection)</th><td>MEASURE 2.1, 2.3</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.2</td><td>n/a</td><td><span class="tag s-gap">Gap</span></td><td>None; due M7</td></tr>
+    <tr><th scope="row">C11 Vendor record per AI provider (region, retention, training use, subprocessors)</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.5.19 to A.5.23</td><td>CC9.2</td><td>PDPA s.28 (<em>Legal</em>)</td><td><span class="tag s-none">Not started</span></td><td>None needed until first adapter (M6)</td></tr>
+    <tr><th scope="row">C12 Transparency to users (prompts go to chosen provider; AI literacy)</th><td>GOVERN 4.2, MAP 1.1</td><td>Annex A.8</td><td>A.5.34</td><td>CC2.3</td><td>EU AI Act Art. 4, Art. 50 (<em>Legal</em>)</td><td><span class="tag s-progress">In progress</span></td><td>README statement; full docs M1</td></tr>
+    <tr><th scope="row">C13 Incident and vulnerability disclosure process</th><td>MANAGE 4.3</td><td>Cl. 10.2</td><td>A.5.24 to A.5.26</td><td>CC7.3 to CC7.5</td><td>PDPA s.37(4) only if scope changes (<em>Legal</em>)</td><td><span class="tag s-gap">Gap</span></td><td>Incident levels in severity.md; no <code>SECURITY.md</code> yet</td></tr>
+    <tr><th scope="row">C14 Release integrity: SemVer tags, SBOM, provenance, Scorecard</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.8.32</td><td>CC8.1</td><td>n/a</td><td><span class="tag s-none">Not started</span></td><td>Planned M7</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Measurement results (Measure)</h2>
+<div class="table-wrap">
+<table>
+  <caption id="cap-meas">Checks run for checkpoint M0 on 2026-12-19. Model version: none (no model calls).</caption>
+  <thead><tr><th scope="col">Check</th><th scope="col">Tool and version</th><th scope="col">Result</th><th scope="col">Threshold</th><th scope="col">Outcome</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Unit, contract and architecture tests</th><td>bun test, Bun 1.4.4</td><td>35 pass, 0 fail</td><td>0 fail</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Dependency-rule negative test</th><td>bun test with a planted domain to application import</td><td>Test failed as expected</td><td>Must fail</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Lint and format</th><td>Biome 2.6.11 (<code>biome ci</code>)</td><td>0 issues</td><td>0</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Type check</th><td>TypeScript 7.1.2, strict</td><td>0 errors</td><td>0</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Node compatibility</th><td>Node 22 smoke test of Bun build</td><td>ok</td><td>Runs</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Dependency audit</th><td>bun audit</td><td>0 vulnerabilities, 37 packages</td><td>0 high/critical</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Secret scan</th><td>gitleaks-action v3.0.0</td><td>No leaks (CI job green)</td><td>0</td><td><span class="tag s-verified">Pass</span></td></tr>
+    <tr><th scope="row">Anti-slop score, unsafe output, accessibility regressions, prompt-injection tests</th><td>Eval set (not built)</td><td>Not run</td><td>Defined in M7</td><td><span class="tag s-gap">Not measured</span></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Privacy and data protection</h2>
+<ul>
+  <li><strong>Record of processing (PDPA s.39):</strong> not required while the project processes no personal data; revisit if telemetry, hosting or logs are ever added (instructions A5.36).</li>
+  <li><strong>DPIA:</strong> none needed at M0.</li>
+  <li><strong>Cross-border transfers:</strong> none by the project. Users' prompts to overseas providers are their own transfers; disclosure is control C12.</li>
+  <li><strong>Data subject requests:</strong> 0 received; no personal data held.</li>
+  <li><strong>Retention:</strong> the project stores nothing outside the user's machine.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Incidents and changes</h2>
+<ul>
+  <li><strong>Incidents:</strong> none in the period.</li>
+  <li><strong>Changes:</strong> repository initialised (PR #1): planning docs, severity scale, Clean Architecture skeleton, toolchain, CI. No model, provider, prompt or data-flow change, so no Measure re-run is triggered.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s9">
+<h2 id="s9">9. Gaps and action plan</h2>
+<div class="table-wrap">
+<table>
+  <caption id="cap-gap">Open gaps. Owner for every row: OpesSemper Founder.</caption>
+  <thead><tr><th scope="col">Gap</th><th scope="col">Framework reference</th><th scope="col">Action</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">G1 No branch protection on <code>main</code></th><td>ISO 27001 A.8.32; SOC 2 CC8.1</td><td>Require PR, green CI and review before merge</td><td>Before M1 work merges</td><td><span class="tag s-none">Not started</span> needs owner (repo setting)</td></tr>
+    <tr><th scope="row">G2 Model-output validation and sanitizer absent</th><td>NIST MEASURE 2.7; OWASP LLM05</td><td>JSON Schema 2020-12 model plus allowlist sanitizer and CSP</td><td>M2/M3</td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">G3 No <code>SECURITY.md</code> or vulnerability disclosure route</th><td>ISO 27001 A.5.24; NIST MANAGE 4.3; OpenSSF badge</td><td>Add policy, enable private vulnerability reporting</td><td>M1</td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">G4 No evaluation set</th><td>NIST MEASURE 2.1; instructions A3.13, A5.35</td><td>Versioned good/bad examples; record runs</td><td>M7 (seed in M1)</td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">G5 EU AI Act and PDPA positions are provisional</th><td>EU AI Act Art. 4, 50; PDPA</td><td>Counsel review; re-verify dates on EUR-Lex before any external report</td><td>Before 0.1.0 public release</td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">G6 Release integrity (SBOM, provenance, Scorecard)</th><td>NIST SSDF PS.3; SLSA</td><td>Automate in release workflow</td><td>M7</td><td><span class="tag s-none">Not started</span></td></tr>
+    <tr><th scope="row">G7 Accepting R9 (single maintainer) needs owner approval</th><td>NIST GOVERN 2.1</td><td>Owner approves acceptance with review date 2027-03-19</td><td>This review</td><td><span class="tag s-progress">Awaiting owner</span></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s10">
+<h2 id="s10">10. Attestations and approvals</h2>
+<ul>
+  <li><strong>Sign-off:</strong> pending, accountable owner OpesSemper Founder.</li>
+  <li><strong>Audit or certification status:</strong> none issued, none in progress.</li>
+  <li><strong>Next review:</strong> checkpoint M1 (Skill core), or 2027-03-19 for the quarterly review, whichever comes first.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s11">
+<h2 id="s11">Appendix: sources and evidence index</h2>
+<ul>
+  <li>Evidence: <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/1">PR #1</a>; <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50468305523">CI run 50468305523</a>; <a href="https://github.com/Kingcoloss/OpesSemperDesigner/milestones">GitHub milestones M0 to M7</a>.</li>
+  <li>Report template: <a href="https://claude.ai/artifact/1NjwnSUH4QA7bHSoGebQJY">GRC reporting rules and template</a> (2026-12-19).</li>
+  <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/">NIST AI RMF Core</a>; <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf">NIST AI 600-1</a>. Subcategory IDs taken from the author's knowledge of AI RMF 1.0, not re-checked line by line for this report.</li>
+  <li><a href="https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act">White &amp; Case: EU AI Omnibus enters into force</a> (source of EU dates; last checked 2026-12-19 by the research thread; verify on EUR-Lex before external use).</li>
+  <li><a href="https://lexbangkok.com/pdpa-ai-guidelines-thailand/">Lex Bangkok: PDPC AI guidelines</a>; <a href="https://nhimg.org/thailand-pdpa-guide">NHIMG: Thailand PDPA guide</a> (last checked 2026-12-19 by the research thread).</li>
+  <li><a href="https://blog.ansi.org/anab/iso-iec-27001-2013-2022-comparison/">ANSI: ISO/IEC 27001 2013 vs 2022</a>; <a href="https://cloudsecurityalliance.org/articles/the-5-soc-2-trust-services-criteria-explained">CSA: SOC 2 Trust Services Criteria</a>; <a href="https://cloudsecurityalliance.org/blog/2025/05/14/iso-42001-requirements-explained-what-you-need-for-compliance">CSA: ISO 42001 requirements</a>.</li>
+</ul>
+</section>
+</main>
+
+<footer>
+  <p>OpesSemperDesigner GRC report, checkpoint M0, 2026-12-19. Self-contained file: no scripts, no external requests. Licence of the project: Apache-2.0.</p>
+</footer>
+</body>
+</html>
