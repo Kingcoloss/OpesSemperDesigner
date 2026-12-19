@@ -1,0 +1,104 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:opessemper:schema:scan-report:v1",
+	"title": "opessemper-scan JSON report",
+	"description": "Output of `opessemper-scan --format json`. A finding shows an unchosen default or a floor violation, not AI authorship. See docs/adr/0004-scanner.md.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schemaVersion",
+		"tool",
+		"threshold",
+		"pass",
+		"scanned",
+		"counts",
+		"findings",
+		"suppressed",
+		"skipped"
+	],
+	"properties": {
+		"schemaVersion": { "const": 1 },
+		"tool": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["name", "version"],
+			"properties": {
+				"name": { "const": "opessemper-scan" },
+				"version": {
+					"type": "string",
+					"pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+				}
+			}
+		},
+		"threshold": { "$ref": "#/$defs/severity" },
+		"pass": { "type": "boolean" },
+		"scanned": { "type": "integer", "minimum": 0 },
+		"counts": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["P0", "P1", "P2", "P3"],
+			"properties": {
+				"P0": { "type": "integer", "minimum": 0 },
+				"P1": { "type": "integer", "minimum": 0 },
+				"P2": { "type": "integer", "minimum": 0 },
+				"P3": { "type": "integer", "minimum": 0 }
+			}
+		},
+		"findings": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"$ref": "#/$defs/finding",
+				"unevaluatedProperties": false
+			}
+		},
+		"suppressed": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"allOf": [{ "$ref": "#/$defs/finding" }],
+				"required": ["reason"],
+				"properties": { "reason": { "type": "string", "minLength": 1 } },
+				"unevaluatedProperties": false
+			}
+		},
+		"skipped": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["path", "reason"],
+				"properties": {
+					"path": { "type": "string", "minLength": 1 },
+					"reason": { "type": "string", "minLength": 1 }
+				}
+			}
+		}
+	},
+	"$defs": {
+		"severity": { "enum": ["P0", "P1", "P2", "P3"] },
+		"finding": {
+			"type": "object",
+			"required": [
+				"ruleId",
+				"severity",
+				"tier",
+				"message",
+				"fix",
+				"file",
+				"line",
+				"column"
+			],
+			"properties": {
+				"ruleId": { "type": "string", "pattern": "^[A-Z]{2,4}-\\d{2}$" },
+				"severity": { "$ref": "#/$defs/severity" },
+				"tier": { "enum": ["floor", "reflex", "finish"] },
+				"message": { "type": "string", "minLength": 1 },
+				"fix": { "type": "string", "minLength": 1 },
+				"file": { "type": "string", "minLength": 1 },
+				"line": { "type": "integer", "minimum": 1 },
+				"column": { "type": "integer", "minimum": 1 }
+			}
+		}
+	}
+}

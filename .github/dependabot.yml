@@ -10,6 +10,10 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # jsdom 31 needs undici interceptors that Bun 1.4 does not provide; tests run on Bun (ADR-0005).
+      - dependency-name: jsdom
+        versions: [">=31"]
     groups:
       dev-dependencies:
         update-types: [minor, patch]

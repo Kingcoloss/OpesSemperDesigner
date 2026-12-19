@@ -28,3 +28,12 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - CI step: `@google/design.md lint` as a conformance check on the template and valid fixtures.
 - Dependencies: `yaml` 2.9.1 and `ajv` 8.20.0 (runtime, bundled); `@google/design.md` 0.5.0 (dev only).
 - GRC checkpoint report for M2 in `docs/grc/reports/`.
+- M3 scanner: zero-dependency `opessemper-scan` CLI for CSS, SCSS, HTML, Vue, Svelte, Astro, JSX and TSX with rules FLR-02 (focus outline removed), FLR-03 (clickable element without role), FLR-04 (motion without `prefers-reduced-motion`), FLR-05 (target under 24 px), CMP-03 (streamed output without `aria-live`), CMP-11 (`:invalid` before interaction) and IGN-01 (malformed ignore comment); checkout, account, booking and support paths raised one severity level (ADR-0004).
+- Scanner outputs: text, JSON (`schemas/scan-report.v1.schema.json`) and SARIF 2.1.0 (validated in tests against the pinned OASIS schema); exit 0 pass, 1 fail, 2 usage error or nothing scanned.
+- Ignore comments `opessemper-ignore RULE-ID: reason` and `opessemper-ignore-file RULE-ID: reason`; suppressed findings are kept in JSON and SARIF.
+- `opessemper-scan hook`: optional Claude Code `PostToolUse` hook that reports findings in the edited file.
+- `docs/scanner.md` (rules, ignore syntax, GitHub Actions and hook examples); SKILL.md tells the agent to run the scanner.
+- Generated-UI gate (closes gap G2): `HtmlSanitizer` port, DOMPurify adapter with an allowlist configuration, `prepareGeneratedUi` and a deny-by-default preview CSP (`PREVIEW_CSP`, `PREVIEW_CSP_HEADER`, `previewDocument`); 45 XSS vectors in tests (ADR-0005).
+- Dependencies: `dompurify` 3.5.1 (runtime, not in the scanner bundle); `jsdom` 30.1.3, `@types/jsdom` 30.0.0 and `ajv-draft-04` 1.0.0 (dev only). Dependabot ignores jsdom 31+, which does not run under Bun 1.4.
+- Biome lint and tsc skip `tests/fixtures/**` (fixtures are intentionally bad code).
+- GRC checkpoint report for M3 in `docs/grc/reports/`.

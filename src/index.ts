@@ -1,7 +1,13 @@
+export { DomPurifySanitizer } from "./adapters/sanitizer/dompurify-sanitizer.ts";
 export type {
 	ContractRead,
 	DesignContractReader,
 } from "./application/ports/design-contract-reader.ts";
+export type {
+	HtmlSanitizer,
+	RemovedItem,
+	SanitizedHtml,
+} from "./application/ports/html-sanitizer.ts";
 export type {
 	ModelError,
 	ModelErrorKind,
@@ -26,6 +32,16 @@ export {
 	type ParsedOutput,
 	parseModelOutput,
 } from "./application/use-cases/parse-model-output.ts";
+export {
+	type PreparedUi,
+	prepareGeneratedUi,
+} from "./application/use-cases/prepare-generated-ui.ts";
+export {
+	type ScanReport,
+	type SkippedFile,
+	type SourceFile,
+	scanSources,
+} from "./application/use-cases/scan-sources.ts";
 export {
 	type ColorParse,
 	type ContrastResult,
@@ -52,6 +68,15 @@ export {
 	MIN_CONTRAST_TEXT,
 } from "./domain/design-contract/rules.ts";
 export type { Finding, RuleTier, SourceLocation } from "./domain/finding.ts";
+export {
+	PREVIEW_CSP,
+	PREVIEW_CSP_HEADER,
+	previewDocument,
+} from "./domain/generated-ui/preview-policy.ts";
+export {
+	SCANNER_RULES,
+	type ScannerRule,
+} from "./domain/scanner/catalogue.ts";
 export {
 	compareSeverity,
 	DEFAULT_FAIL_THRESHOLD,

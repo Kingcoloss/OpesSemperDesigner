@@ -1,0 +1,7 @@
+/* opessemper-ignore-file FLR-04: motion is gated by MotionConfig reducedMotion="user" in app.tsx */
+.card {
+	transition: transform 200ms ease-out;
+}
+.panel {
+	animation: slide-in 300ms ease-out;
+}

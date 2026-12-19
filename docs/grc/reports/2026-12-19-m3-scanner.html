@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>รายงาน GRC · OpesSemperDesigner M3 · Checkpoint M3 Scanner</title>
+<style>
+  /* Direction: plain audit ledger with diagrams. System fonts (incl. Thai faces) because the file must render offline under a strict CSP.
+     Chart colours follow the dataviz reference palette: status scale is fixed and always paired with an icon and a label. */
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --hair: #e7e7e7; --axis: #c2c2c2; --link: #0a4f8a; --accent-rule: #191919;
+    --st-verified: #0aac23; --st-implemented: #7fcf8c; --st-progress: #fbb315; --st-none: #c2c2c2; --st-gap: #dc3c3d;
+    --on-st: #0b0b0b; --on-gap: #ffffff;
+    --band-p0: #f6c9c9; --band-p1: #fbd9c6; --band-p2: #fde9b8; --band-p3: #ececec;
+    --flow-local: #e7f0fa; --flow-local-edge: #257de0; --flow-ext: #fdf0e6; --flow-ext-edge: #f47230;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s12: 48px;
+    --measure: 68ch; --radius: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --hair: #303030; --axis: #474747; --link: #7fb6f0; --accent-rule: #efefef;
+      --st-verified: #0aac23; --st-implemented: #53c556; --st-progress: #fbb315; --st-none: #6b6b6b; --st-gap: #dc3c3d;
+      --on-st: #0b0b0b;
+      --band-p0: #5a2222; --band-p1: #5a3524; --band-p2: #4d3d14; --band-p3: #2a2a2a;
+      --flow-local: #14263a; --flow-local-edge: #338ced; --flow-ext: #3a2214; --flow-ext-edge: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.7 system-ui, -apple-system, "Sukhumvit Set", "Thonburi", "Segoe UI", "Leelawadee UI", "Noto Sans Thai", "Noto Sans", sans-serif;
+  }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: var(--s4); top: var(--s4); background: var(--surface); padding: var(--s2) var(--s3); z-index: 1; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--s6); }
+  header { background: var(--surface); border-bottom: 2px solid var(--accent-rule); padding: var(--s12) 0 var(--s8); }
+  .eyebrow { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+  h1 { font-size: 1.875rem; line-height: 1.3; margin: var(--s1) 0 var(--s4); }
+  h2 { font-size: 1.375rem; line-height: 1.35; margin: 0 0 var(--s2); }
+  h3 { font-size: 1.0625rem; margin: var(--s6) 0 var(--s2); }
+  p, li { max-width: var(--measure); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.9375rem; }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  .notice { margin: var(--s6) 0 0; padding: var(--s3) var(--s4); border-left: 4px solid var(--st-progress); background: var(--band-p2); max-width: var(--measure); font-size: 0.9375rem; }
+  main section { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); padding: var(--s8); margin: var(--s6) 0; }
+  .plain { margin: 0 0 var(--s6); color: var(--ink); }
+  .plain b { font-weight: 600; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 0.875rem; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.875em; background: var(--page); padding: 0 var(--s1); border-radius: 3px; }
+
+  /* Status chip: colour + icon + label, never colour alone */
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; padding: 2px 8px; border-radius: 999px; color: var(--on-st); white-space: nowrap; }
+  .chip i { font-style: normal; }
+  .st-verified { background: var(--st-verified); }
+  .st-implemented { background: var(--st-implemented); }
+  .st-progress { background: var(--st-progress); }
+  .st-none { background: var(--st-none); }
+  .st-gap { background: var(--st-gap); color: var(--on-gap); }
+
+  /* At a glance */
+  .glance { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s8); align-items: start; }
+  .seg { display: flex; gap: 2px; height: 28px; margin: var(--s3) 0 var(--s2); }
+  .seg span { display: flex; align-items: center; padding-left: 8px; border-radius: 4px; font-size: 0.8125rem; font-weight: 700; color: var(--on-st); min-width: 0; overflow: hidden; }
+  .seg .st-gap { color: var(--on-gap); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; padding: 0; list-style: none; font-size: 0.875rem; color: var(--ink-2); }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .asks { margin: 0; padding: var(--s4) var(--s5); border: 2px solid var(--accent-rule); border-radius: var(--radius); }
+  .asks h3 { margin-top: 0; }
+  .asks ol { margin: 0; padding-left: 1.25rem; }
+  .asks li { margin-bottom: var(--s2); }
+  .riskcount { display: flex; gap: var(--s2); margin: var(--s3) 0 0; padding: 0; list-style: none; flex-wrap: wrap; }
+  .riskcount li { padding: var(--s1) var(--s3); border-radius: var(--radius); font-size: 0.875rem; }
+  .riskcount b { font-size: 1.125rem; margin-right: 4px; }
+
+  /* Data flow */
+  .flow, .blocked { margin: 0; }
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s4); align-items: center; }
+  .zone { border: 2px solid var(--flow-local-edge); background: var(--flow-local); border-radius: var(--radius); padding: var(--s4); }
+  .zone.ext { border-color: var(--flow-ext-edge); background: var(--flow-ext); }
+  .zone h3 { margin: 0 0 var(--s2); font-size: 1rem; }
+  .zone ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; }
+  .zone p { margin: 0; }
+  .arrow { text-align: center; font-size: 0.8125rem; color: var(--ink-2); }
+  .arrow .line { display: block; font-size: 1.75rem; line-height: 1; color: var(--ink); }
+  .blocked { margin-top: var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s4); align-items: center; }
+  .blocked .zone { border-style: dashed; border-color: var(--axis); background: var(--surface); }
+  .blocked .arrow .line { color: var(--st-gap); }
+  .verdicts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s4); margin-top: var(--s6); }
+  .verdict { border-top: 3px solid var(--accent-rule); padding-top: var(--s3); }
+  .verdict p { margin: 0; font-size: 0.9375rem; }
+  .verdict .v { font-weight: 700; font-size: 1.0625rem; margin-bottom: var(--s1); }
+
+  /* NIST functions */
+  .nist { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
+  .fn { border: 1px solid var(--hair); border-radius: var(--radius); padding: var(--s4); background: var(--surface); }
+  .fn.govern { grid-column: 1 / -1; border: 2px solid var(--accent-rule); }
+  .fn h3 { margin: 0; font-size: 1.0625rem; }
+  .fn .q { margin: 0 0 var(--s3); color: var(--ink-2); font-size: 0.875rem; }
+  .fn ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  .fn li { display: grid; grid-template-columns: auto 1fr; gap: var(--s2); align-items: baseline; font-size: 0.9375rem; }
+  .fn.govern ul { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .fn .seg { height: 8px; margin: var(--s2) 0 var(--s3); }
+  .fn .seg span { padding: 0; border-radius: 999px; }
+
+  /* Heat map */
+  .heat-wrap figure { position: sticky; top: var(--s4); }
+  .heat-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s8); align-items: start; }
+  .heat { display: grid; grid-template-columns: 28px repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(56px, auto)) 28px; gap: 2px; }
+  .heat .cell { border-radius: 4px; padding: 4px 4px 18px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; position: relative; }
+  .heat .cell .b { position: absolute; right: 4px; bottom: 2px; font-size: 0.6875rem; color: var(--ink-2); }
+  .heat .ax { display: flex; align-items: center; justify-content: center; font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .b0 { background: var(--band-p0); } .b1 { background: var(--band-p1); } .b2 { background: var(--band-p2); } .b3 { background: var(--band-p3); }
+  .rid { font-size: 0.75rem; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--surface); line-height: 1.6; height: fit-content; }
+  .axis-title { font-size: 0.8125rem; color: var(--ink-2); margin: var(--s2) 0 0; }
+  .risks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+  .risks li { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: start; padding-bottom: var(--s3); border-bottom: 1px solid var(--hair); }
+  .risks li:last-child { border-bottom: 0; }
+  .risks p { margin: 0; font-size: 0.9375rem; }
+  .shift { font-size: 0.8125rem; color: var(--ink-2); }
+  .shift + .shift { margin-top: 2px; }
+  .pband { font-weight: 700; padding: 0 6px; border-radius: 4px; color: var(--ink); }
+
+  /* Checks */
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s6); }
+  .checks li { display: grid; grid-template-columns: auto 1fr; gap: var(--s2); align-items: baseline; font-size: 0.9375rem; }
+
+  /* Roadmap */
+  .road { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  .road > li { position: relative; padding: var(--s6) var(--s2) var(--s3); border-top: 4px solid var(--axis); min-width: 0; }
+  .road > li.now { border-top-color: var(--st-verified); }
+  .road > li::before { content: ""; position: absolute; top: -10px; left: var(--s2); width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--axis); }
+  .road > li.now::before { background: var(--st-verified); border-color: var(--st-verified); }
+  .road .m { font-weight: 700; font-size: 0.9375rem; display: block; line-height: 1.4; }
+  .road .t { font-size: 0.8125rem; color: var(--ink-2); display: block; margin-bottom: var(--s2); line-height: 1.5; }
+  .road .gap { display: block; font-size: 0.75rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--band-p0); margin-top: 4px; line-height: 1.5; }
+  .road .grc { display: block; font-size: 0.75rem; color: var(--ink-2); margin-top: 4px; }
+
+  /* Claim ladder */
+  .ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .rung { padding: var(--s3); background: var(--page); border-radius: 4px; min-width: 0; }
+  .rung h3 { margin: 0 0 var(--s1); font-size: 0.9375rem; }
+  .rung .d { margin: 0 0 var(--s3); font-size: 0.8125rem; color: var(--ink-2); }
+  .rung ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rung li { font-size: 0.875rem; padding: 4px 8px; background: var(--surface); border: 1px solid var(--hair); border-radius: 4px; }
+  .rung.empty li { color: var(--ink-2); border-style: dashed; }
+  .ladder-axis { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--ink-2); margin-top: var(--s2); }
+
+  /* Tables (detail views) */
+  details { margin-top: var(--s6); border-top: 1px solid var(--hair); padding-top: var(--s3); }
+  summary { cursor: pointer; font-weight: 600; color: var(--link); }
+  .table-wrap { overflow-x: auto; margin-top: var(--s3); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+  caption { caption-side: bottom; text-align: left; padding-top: var(--s2); color: var(--ink-2); font-size: 0.8125rem; }
+  th, td { text-align: left; vertical-align: top; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--hair); }
+  thead th { background: var(--page); font-weight: 600; white-space: nowrap; }
+  footer { padding: var(--s8) 0 var(--s12); color: var(--ink-2); font-size: 0.875rem; }
+  footer h2 { font-size: 0.9375rem; }
+  footer ul { padding-left: 1.1rem; }
+
+  @media (max-width: 860px) {
+    .glance, .heat-wrap { grid-template-columns: 1fr; }
+    .heat-wrap figure { position: static; }
+    .nist { grid-template-columns: 1fr; }
+    .road { grid-template-columns: 1fr; gap: 0; margin-left: var(--s2); }
+    .road > li { border-top: 0; border-left: 4px solid var(--axis); padding: var(--s1) 0 var(--s5) var(--s6); }
+    .road > li.now { border-left-color: var(--st-verified); }
+    .road > li::before { top: var(--s1); left: -10px; }
+    .road .gap { width: fit-content; }
+    .ladder { grid-template-columns: 1fr 1fr; }
+    .checks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 var(--s4); }
+    main section { padding: var(--s5) var(--s4); }
+    h1 { font-size: 1.5rem; }
+    .flow, .blocked { grid-template-columns: 1fr; }
+    .arrow .line { transform: rotate(90deg); margin: var(--s2) 0; }
+    .verdicts { grid-template-columns: 1fr; }
+    .ladder { grid-template-columns: 1fr; }
+    .fn.govern ul { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    main section { break-inside: avoid; border: 0; padding: var(--s4) 0; }
+    .skip { display: none; }
+  }
+  @media (forced-colors: active) {
+    .chip, .seg span, .cell, .rid { border: 1px solid CanvasText; }
+  }
+
+  /* M1 additions: workflow steps and bars */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; counter-reset: step; }
+  .steps li { counter-increment: step; background: var(--page); border-radius: 4px; padding: var(--s3); font-size: 0.875rem; min-width: 0; }
+  .steps li::before { content: counter(step); display: block; font-weight: 700; font-size: 1.125rem; margin-bottom: var(--s1); }
+  .steps b { display: block; font-size: 0.9375rem; }
+  .steps .t { color: var(--ink-2); font-size: 0.8125rem; }
+  .bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); margin-top: var(--s6); }
+  .bar { display: grid; grid-template-columns: 8.5rem 1fr 5.5rem; gap: var(--s2); align-items: center; font-size: 0.875rem; margin: var(--s1) 0; }
+  .bar .track { background: var(--page); border-radius: 4px; height: 14px; overflow: hidden; }
+  .bar .fill { display: block; height: 100%; background: var(--ink-2); border-radius: 4px; }
+  .bar .fill.b0 { background: var(--st-gap); }
+  .bar .fill.b1 { background: var(--flow-ext-edge); }
+  .bar .fill.b2 { background: var(--st-progress); }
+  .bar .fill.b3 { background: var(--st-none); }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .bars h3 { margin-top: 0; }
+  .note-pad { margin-top: var(--s4); padding: var(--s3) var(--s4); border-left: 4px solid var(--st-progress); background: var(--page); font-size: 0.9375rem; max-width: var(--measure); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } .bars { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } .bar { grid-template-columns: 6rem 1fr 3rem; } }
+
+  /* M3 additions: defence-in-depth matrix (two layers x two states) */
+  .matrix { display: grid; grid-template-columns: 9rem repeat(2, minmax(0, 1fr)); gap: 2px; max-width: 760px; margin: var(--s4) 0 0; }
+  .matrix .h { font-size: 0.875rem; color: var(--ink-2); padding: var(--s2) var(--s3); display: flex; align-items: center; }
+  .matrix .h b { color: var(--ink); }
+  .matrix .cell { padding: var(--s3) var(--s4); border-radius: 4px; }
+  .matrix .cell b { display: block; font-size: 1.5rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .matrix .cell span { font-size: 0.875rem; }
+  .matrix .bad { background: var(--band-p0); }
+  .matrix .good { background: var(--flow-local); border: 2px solid var(--st-verified); }
+  .flow-label { margin: var(--s6) 0 var(--s2); font-size: 1rem; }
+  .flow-label:first-of-type { margin-top: 0; }
+  @media (max-width: 600px) { .matrix { grid-template-columns: 5.5rem 1fr 1fr; } .matrix .cell { padding: var(--s2) var(--s3); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปที่เนื้อหารายงาน</a>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">รายงาน GRC (Governance, Risk, Compliance) · Checkpoint M3 Scanner</p>
+    <h1>OpesSemperDesigner M3: scanner หา tell ในโค้ดได้ 6 แบบโดยไม่พึ่ง package ใดเลย และโค้ด UI ที่ AI สร้างต้องผ่านการกรองสองชั้นก่อนแสดงผล แต่ยังไม่ได้วัดว่าจับได้แค่ไหนในโปรเจกต์จริง</h1>
+    <ul class="meta">
+      <li><strong>วันที่</strong> <time datetime="2026-12-19">19 ธ.ค. 2026</time></li>
+      <li><strong>ผู้รับผิดชอบ</strong> OpesSemper Founder</li>
+      <li><strong>จัดทำโดย</strong> Claude</li>
+      <li><strong>สถานะ</strong> <span class="chip st-progress"><i aria-hidden="true">…</i>ร่าง รอเจ้าของตรวจ</span></li>
+      <li><strong>หลักฐาน</strong> <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/5">PR #5</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488625321">CI ผ่าน</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488620580">CodeQL ผ่าน</a></li>
+    </ul>
+    <p class="notice">รายงานนี้เป็นการประเมินตนเองทางวิศวกรรม ไม่ใช่คำแนะนำทางกฎหมาย ยังไม่มีใบรับรองหรือการรับรองใดๆ เราใช้คำว่า “mapped to” หรือ “self-assessed against” เท่านั้น ข้อที่ติดป้าย <b>กฎหมาย</b> ต้องให้ทนายตรวจก่อนนำไปใช้ภายนอก</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<section aria-labelledby="h-glance">
+  <h2 id="h-glance">1. สรุปใน 30 วินาที</h2>
+  <div class="glance">
+    <div>
+      <p class="plain">M3 ส่งมอบสองอย่าง (1) <b>scanner</b> <code>opessemper-scan</code> ที่อ่านโค้ด UI แล้วรายงาน tell 6 แบบที่โค้ดบอกได้แน่นอน เช่น ลบ focus outline หรือ <code>div</code> ที่คลิกได้แต่ใช้คีย์บอร์ดไม่ได้ ไม่มี dependency เลย ใช้ใน CI ได้ทันที (exit code, JSON, SARIF) (2) <b>ประตูกรองโค้ด UI ที่ AI สร้าง</b> (sanitizer + CSP) ซึ่ง<b>ปิด gap G2</b> ใน Chromium โค้ดอันตราย 45 แบบรัน script ไม่ได้เลยเมื่อผ่านชั้นใดชั้นหนึ่ง ระหว่างรีวิว CodeQL เจอ regex ที่ช้าแบบ polynomial 3 จุด ผมแก้แล้วพร้อม regression test และเจอบั๊ก ignore comment ใช้ไม่ได้ในไฟล์ CRLF ข้อที่ต้องบอกตรงๆ: <b>ยังไม่ได้วัดว่า scanner จับได้กี่เปอร์เซ็นต์</b>ในโปรเจกต์จริง (รอชุด eval ที่ M7) และประตูกรองจะถูกใช้จริงเมื่อ M4 เริ่ม render</p>
+      <h3>สถานะ control ทั้ง 17 ข้อ</h3>
+      <div class="seg" role="img" aria-label="Control 17 ข้อ: ตรวจยืนยันแล้ว 9, ทำแล้ว 4, กำลังทำ 1, ยังไม่เริ่ม 2, gap 1">
+        <span class="st-verified" style="flex:9">9</span>
+        <span class="st-implemented" style="flex:4">4</span>
+        <span class="st-progress" style="flex:1">1</span>
+        <span class="st-none" style="flex:2">2</span>
+        <span class="st-gap" style="flex:1">1</span>
+      </div>
+      <ul class="legend">
+        <li><span class="sw st-verified"></span>✓ ตรวจยืนยันแล้ว (มีผล CI)</li>
+        <li><span class="sw st-implemented"></span>● ทำแล้ว ยังไม่มีการทดสอบยืนยัน</li>
+        <li><span class="sw st-progress"></span>… กำลังทำ</li>
+        <li><span class="sw st-none"></span>○ ยังไม่เริ่ม (ยังไม่ถึงเวลา)</li>
+        <li><span class="sw st-gap"></span>✕ Gap (ควรมีแล้วแต่ยังไม่มี)</li>
+      </ul>
+      <p class="small muted">เทียบ M2: C9 ตรวจ output ของ model เปลี่ยนจาก “กำลังทำ” เป็น “ยืนยัน” (ปิด G2) และเพิ่ม C17 scanner หา tell ในโค้ด gap ที่เหลือคือ C10 ชุด eval (M7) เหมือนเดิม</p>
+      <h3>ความเสี่ยง 15 ข้อ แยกตามระดับ (ก่อนแก้)</h3>
+      <ul class="riskcount">
+        <li class="b0"><b>1</b>P0 ร้ายแรงมาก</li>
+        <li class="b1"><b>5</b>P1 สูง</li>
+        <li class="b2"><b>8</b>P2 ปานกลาง</li>
+        <li class="b3"><b>1</b>P3 ต่ำ</li>
+      </ul>
+      <p class="small muted">ใหม่ 2 ข้อ: R14 scanner พลาดหรือเตือนผิด, R15 ใช้ ignore comment ปิดเสียงเตือน · R2 (output ของ AI ถูกแสดงผลตรงๆ) ลดจาก P0 เหลือ P3 หลังแก้</p>
+    </div>
+    <aside class="asks" aria-labelledby="h-asks">
+      <h3 id="h-asks">สิ่งที่ต้องให้คุณทำหรือตัดสินใจ</h3>
+      <ol>
+        <li><b>รีวิวและ merge PR #5</b> ด้วยสิทธิ์ admin เหมือนรอบก่อน</li>
+        <li><b>ยืนยัน ADR-0004</b> (การออกแบบ scanner: รายงานเฉพาะที่แน่ใจ, ignore comment ต้องมีเหตุผล, ระดับของแต่ละกฎ) <b>และ ADR-0005</b> (ใช้ DOMPurify 3.5.1 เป็น runtime dependency ใหม่ และ CSP ที่ปิดทุกอย่างยกเว้น style) (เจ้าของยืนยันแล้ว 2026-12-19: สถานะ Accepted)</li>
+        <li><b>ไม่บังคับ:</b> ลองติดตั้ง hook ในโปรเจกต์จริงหนึ่งตัวตาม <code>docs/scanner.md</code> แล้วบอกผล เพราะผมทดสอบได้แค่กับ event ที่บันทึกไว้ ยังไม่ได้ลองใน Claude Code จริง</li>
+      </ol>
+      <p class="small muted">ที่คุณตัดสินใจหรือทำแล้ว (19 ธ.ค. 2026): ยืนยัน ADR-0003 และ merge PR #4 (M2); เปิด Dependabot alerts และ security updates</p>
+    </aside>
+  </div>
+</section>
+
+<section aria-labelledby="h-deliver">
+  <h2 id="h-deliver">2. M3 ส่งมอบอะไร</h2>
+  <p class="plain"><b>Scanner</b> อ่านไฟล์ CSS, SCSS, HTML, Vue, Svelte, Astro, JSX และ TSX เป็น<b>ข้อความเท่านั้น</b> ไม่รันและไม่ render ผ่าน 6 ขั้นนี้ finding หมายถึงค่า default ที่ไม่ได้เลือกอย่างตั้งใจ <b>ไม่ได้แปลว่า AI เป็นคนเขียน</b> ผล exit code: 0 ผ่าน, 1 เจอปัญหาที่ระดับ threshold ขึ้นไป (ค่าเริ่มต้น P1), 2 ใช้คำสั่งผิด ไม่พบ path หรือไม่มีไฟล์ให้ตรวจ</p>
+  <ol class="steps" aria-label="6 ขั้นที่ scanner อ่านโค้ด">
+    <li><b>เก็บไฟล์</b><span class="t">ไม่เกิน 1 MiB ต่อไฟล์, 10,000 ไฟล์, ไม่ตาม symlink, ข้าม <code>node_modules</code></span></li>
+    <li><b>อ่านโค้ด</b><span class="t">ตัวอ่าน CSS และ tag ของเราเอง ซ้อนลึกเกิน 256 ชั้น = แจ้งว่าข้าม</span></li>
+    <li><b>บริบทข้ามไฟล์</b><span class="t">focus style รวม, reset ของ reduced-motion, live region ใน layout</span></li>
+    <li><b>ตรวจกฎ</b><span class="t">6 กฎจาก tell catalogue + IGN-01 รายงานเฉพาะที่โค้ดบอกได้แน่</span></li>
+    <li><b>Ignore + ปรับระดับ</b><span class="t">ignore ต้องมีเหตุผล; checkout, account, booking, support เพิ่ม 1 ระดับ</span></li>
+    <li><b>รายงาน</b><span class="t">text, JSON (มี schema), SARIF 2.1.0 สำหรับ GitHub</span></li>
+  </ol>
+  <div class="verdicts">
+    <div class="verdict">
+      <p class="v">ตัวอย่าง: <code>outline: none</code> ที่มี ring แทนที่ <code>:focus-visible</code> = ไม่รายงาน</p>
+      <p>Scanner เช็กว่าตัวแทนชนะ cascade จริง (specificity แล้วลำดับ) ถ้าไม่มีตัวแทนเลย = <b>FLR-02 ระดับ P0</b> และ exit 1</p>
+    </div>
+    <div class="verdict">
+      <p class="v">ไม่มีไฟล์ให้ตรวจ = exit 2 ไม่ใช่ “ผ่าน”</p>
+      <p>ไฟล์ที่เกินขีดจำกัดถูกแจ้งเป็น skipped พร้อมเหตุผล ไม่เคยนับว่าผ่าน ตรงกับกฎ “ห้ามอ้างการตรวจที่ไม่ได้รัน”</p>
+    </div>
+  </div>
+  <div class="bars">
+    <div>
+      <h3>กฎ 7 ข้อ แยกตามระดับ</h3>
+      <div class="bar"><span>P0 FLR-02 ถึง 05</span><span class="track"><span class="fill b0" style="width:100%"></span></span><span class="n">4</span></div>
+      <div class="bar"><span>P1 CMP-03 stream</span><span class="track"><span class="fill b1" style="width:25%"></span></span><span class="n">1</span></div>
+      <div class="bar"><span>P2 CMP-11, IGN-01</span><span class="track"><span class="fill b2" style="width:50%"></span></span><span class="n">2</span></div>
+      <div class="bar"><span>P3</span><span class="track"><span class="fill b3" style="width:0%"></span></span><span class="n">0</span></div>
+      <p class="note-pad">P0 4 ข้อ: ลบ outline (FLR-02), คลิกได้แต่ไม่มี role (FLR-03), motion ไม่เคารพ reduced-motion (FLR-04), ปุ่มเล็กกว่า 24 px (FLR-05) · FLR-04 อ้าง WCAG 2.3.3 ซึ่งเป็นระดับ <b>AAA</b> เราตั้งเป็น Floor ตามกฎ B2 ของโปรเจกต์ ไม่ได้แปลว่า WCAG AA บังคับ</p>
+    </div>
+    <div>
+      <h3>Test 338 ข้อ (M2 มี 163)</h3>
+      <div class="bar"><span>Sanitizer (XSS 45 แบบ)</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="n">51</span></div>
+      <div class="bar"><span>Architecture</span><span class="track"><span class="fill" style="width:73%"></span></span><span class="n">37</span></div>
+      <div class="bar"><span>กฎ scanner (fixture)</span><span class="track"><span class="fill" style="width:71%"></span></span><span class="n">36</span></div>
+      <div class="bar"><span>ตัวอ่าน CSS</span><span class="track"><span class="fill" style="width:37%"></span></span><span class="n">19</span></div>
+      <div class="bar"><span>CLI + hook</span><span class="track"><span class="fill" style="width:35%"></span></span><span class="n">18</span></div>
+      <div class="bar"><span>Input อันตราย</span><span class="track"><span class="fill" style="width:20%"></span></span><span class="n">10</span></div>
+      <div class="bar"><span>JSON + SARIF</span><span class="track"><span class="fill" style="width:18%"></span></span><span class="n">9</span></div>
+      <div class="bar"><span>ตัวอ่าน tag</span><span class="track"><span class="fill" style="width:14%"></span></span><span class="n">7</span></div>
+      <div class="bar"><span>Catalogue + 0 dependency</span><span class="track"><span class="fill" style="width:8%"></span></span><span class="n">4</span></div>
+      <p class="small muted">อีก 147 ข้อเป็นของ M0 ถึง M2 ผ่านทั้งหมด · Architecture เพิ่มจาก 16 เป็น 37 เพราะ test ไล่ตรวจทุกไฟล์ใหม่</p>
+    </div>
+  </div>
+  <details>
+    <summary>ดูรายการไฟล์ที่เพิ่ม และสิ่งที่ scanner มองไม่เห็น</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">ไฟล์</th><th scope="col">หน้าที่</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>src/domain/scanner/</code></th><td>ตัวอ่าน CSS (รวม nesting และ SCSS ที่กฎต้องใช้), ตัวอ่าน tag (HTML, Vue, Svelte, Astro, JSX), class ของ Tailwind, กฎ 7 ข้อ, ignore comment</td></tr>
+          <tr><th scope="row"><code>src/application/use-cases/scan-sources.ts</code></th><td>รวมผล, threshold, รายการไฟล์ที่ข้าม; ไม่มีไฟล์ = ไม่ผ่าน</td></tr>
+          <tr><th scope="row"><code>src/adapters/reporters/</code></th><td>รายงาน text, JSON, SARIF 2.1.0 (path แบบ relative ไม่มี path ในเครื่อง)</td></tr>
+          <tr><th scope="row"><code>src/adapters/hooks/claude-code.ts</code></th><td>อ่าน event <code>PostToolUse</code> ของ Claude Code (จำกัด 1 MiB, ตรวจรูปแบบ)</td></tr>
+          <tr><th scope="row"><code>src/infrastructure/cli/scan-*.ts</code>, <code>fs/source-files.ts</code></th><td>คำสั่ง <code>opessemper-scan</code> (bundle แยก 67.6 KB) และการเก็บไฟล์</td></tr>
+          <tr><th scope="row"><code>schemas/scan-report.v1.schema.json</code></th><td>JSON Schema 2020-12 ของรายงาน <code>additionalProperties: false</code></td></tr>
+          <tr><th scope="row"><code>src/adapters/sanitizer/</code>, <code>prepare-generated-ui.ts</code>, <code>preview-policy.ts</code></th><td>ประตูกรอง UI ที่ AI สร้าง: DOMPurify ผ่าน port <code>HtmlSanitizer</code>, จำกัดขนาด, CSP</td></tr>
+          <tr><th scope="row"><code>docs/scanner.md</code>, ADR-0004, ADR-0005</th><td>คู่มือ (กฎ, ignore, ตัวอย่าง GitHub Actions และ hook) และเหตุผลการออกแบบ</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th scope="col">Scanner มองไม่เห็น</th><th scope="col">ใครดูแทน</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Contrast บนรูปภาพหรือ gradient</th><td>M4 (screenshot)</td></tr>
+          <tr><th scope="row">Focus ถูก sticky bar บัง, layout ที่ 390 px</th><td>M4 (screenshot 4 ขนาดจอ)</td></tr>
+          <tr><th scope="row">Motion ที่เริ่มจาก JavaScript (<code>element.animate()</code>, library)</th><td>M5 (reviewer อิสระ)</td></tr>
+          <tr><th scope="row">ข้อยกเว้นเรื่องระยะห่างของ WCAG 2.5.8</th><td>คน บันทึกด้วย ignore comment พร้อมเหตุผล</td></tr>
+          <tr><th scope="row">ไฟล์ <code>.js</code> และ <code>.ts</code> ธรรมดา</th><td>ไม่อ่าน เพราะ <code>&lt;</code> มักเป็นเครื่องหมายเปรียบเทียบ อ่านผิดจะกลายเป็น finding ปลอม</td></tr>
+          <tr><th scope="row">ดีไซน์ดีหรือไม่</th><td>คน (กฎ A1.5)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section aria-labelledby="h-map">
+  <h2 id="h-map">3. ข้อมูลไหลไปที่ไหน และความเชื่อถือหยุดที่ใด <span class="muted small">(NIST: Map)</span></h2>
+  <p class="plain">M3 มี<b>สองเส้นทาง</b> ทั้งคู่ทำงานบนเครื่องผู้ใช้หรือใน CI <b>ไม่เรียก network และไม่เรียก model</b> เส้นทาง B คือขอบเขตความเชื่อถือใหม่: HTML ที่ model สร้างต้องผ่านสองชั้นก่อนถึง renderer ของ M4</p>
+  <h3 class="flow-label">A · Scanner อ่านโค้ดใน repo</h3>
+  <figure class="flow" aria-label="แผนภาพ: โค้ด UI ใน repo ถูกอ่านเป็นข้อความโดย scanner">
+    <div class="zone ext">
+      <h3>โค้ด UI ใน repo (อาจเขียนโดย AI)</h3>
+      <ul>
+        <li>ไม่น่าเชื่อถือ อาจมี input อันตราย</li>
+        <li>อ่านเป็นข้อความเท่านั้น</li>
+      </ul>
+    </div>
+    <div class="arrow"><span class="line" aria-hidden="true">⟶</span>จำกัดขนาด ความลึก จำนวนไฟล์<br>ไม่รัน ไม่ render ไม่ตาม symlink</div>
+    <div class="zone">
+      <h3>Scanner (เครื่องผู้ใช้หรือ CI)</h3>
+      <ul>
+        <li>finding, exit code</li>
+        <li>SARIF ไป GitHub (path แบบ relative)</li>
+      </ul>
+    </div>
+  </figure>
+  <h3 class="flow-label">B · โค้ด UI ที่ model สร้าง ก่อนแสดงผล</h3>
+  <figure class="flow" aria-label="แผนภาพ: HTML จาก model ผ่าน sanitizer และ CSP ก่อนถึง renderer">
+    <div class="zone ext">
+      <h3>HTML ที่ model สร้าง</h3>
+      <ul>
+        <li>ไม่น่าเชื่อถือ (OWASP LLM05)</li>
+        <li>ไม่เกิน 256 KiB</li>
+      </ul>
+    </div>
+    <div class="arrow"><span class="line" aria-hidden="true">⟶</span>ชั้น 1: DOMPurify allowlist<br>ชั้น 2: เอกสาร preview + CSP</div>
+    <div class="zone">
+      <h3>Renderer ของ M4</h3>
+      <ul>
+        <li><code>prepareGeneratedUi</code> คือทางเดียว</li>
+        <li>sanitizer พัง = ไม่แสดงอะไรเลย</li>
+      </ul>
+    </div>
+  </figure>
+  <figure class="blocked" aria-label="สิ่งที่ประตูตัดทิ้งหรือห้าม">
+    <div class="zone"><h3>ชั้น 1 ตัดทิ้ง</h3><p class="small muted"><code>&lt;script&gt;</code>, attribute <code>on*</code>, URL <code>javascript:</code>, <code>iframe</code>, <code>object</code>, <code>embed</code>, <code>base</code>, <code>form action</code>, SVG animation, mutation XSS</p></div>
+    <div class="arrow"><span class="line" aria-hidden="true">✕</span>ถ้ามีอะไรหลุดชั้น 1<br>ชั้น 2 ยังห้าม</div>
+    <div class="zone"><h3>ชั้น 2 (CSP) ห้าม</h3><p class="small muted">script ทุกแบบ, network, ส่ง form, เปลี่ยน <code>base</code>, เปิด frame หรือ object · อนุญาตแค่ style และรูปหรือ font แบบ <code>data:</code></p></div>
+  </figure>
+  <p class="small muted">ไม่มี telemetry, log หรือ storage ที่โปรเจกต์โฮสต์ (ไม่เปลี่ยนจาก M0)</p>
+  <div class="verdicts">
+    <div class="verdict">
+      <p class="v">EU AI Act: ความเสี่ยงต่ำ (minimal risk) ไม่เปลี่ยน</p>
+      <p>Scanner และประตูกรองเป็นเครื่องมือตรวจไฟล์ ไม่มี model อยู่ข้างใน เอกสาร AI literacy (Art. 4) เพิ่มส่วนของ scanner แล้ว ยังไม่ได้ตรวจว่า Omnibus 2026/1744 แก้ Art. 4 หรือไม่ (EUR-Lex เข้าไม่ได้) <span class="muted">· กฎหมาย · ประเมินเบื้องต้น</span></p>
+    </div>
+    <div class="verdict">
+      <p class="v">PDPA ไทย: ไม่ได้เป็นผู้ควบคุมข้อมูล ไม่เปลี่ยน</p>
+      <p>ทั้งสองเส้นทางทำงานบนเครื่อง ไม่ส่งข้อมูลออก รายงาน SARIF ไม่มี path ในเครื่อง ยังไม่ต้องมี ROPA หรือ DPIA <span class="muted">· กฎหมาย · ประเมินเบื้องต้น</span></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-nist">
+  <h2 id="h-nist">4. Control ทั้งหมด จัดตามโครง NIST AI RMF</h2>
+  <p class="plain">NIST แบ่งงานบริหารความเสี่ยง AI เป็น 4 หมวด <b>Govern</b> เป็นฐานที่ครอบทุกอย่าง ส่วน <b>Map → Measure → Manage</b> เป็นวงจรที่ทำซ้ำทุก checkpoint แถบสีใต้ชื่อหมวดคือสัดส่วน control ตามสถานะ</p>
+  <div class="nist">
+    <div class="fn govern">
+      <h3>Govern · กติกาและความรับผิดชอบ</h3>
+      <p class="q">มีกระบวนการ นโยบาย และคนรับผิดชอบหรือยัง</p>
+      <div class="seg" role="img" aria-label="Govern 6 ข้อ: ตรวจยืนยัน 1, ทำแล้ว 2, กำลังทำ 1, ยังไม่เริ่ม 2"><span class="st-verified" style="flex:1"></span><span class="st-implemented" style="flex:2"></span><span class="st-progress" style="flex:1"></span><span class="st-none" style="flex:2"></span></div>
+      <ul>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C5 Supply chain: pin ตรงเวอร์ชัน, lockfile, audit 0 ช่องโหว่ จาก 174 package · M3 เพิ่ม runtime 1 ตัว (<code>dompurify</code>, 0 dependency) และ dev 3 ตัว · scanner ไม่มี dependency เลย (มี test ยืนยัน)</span></li>
+        <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C1 วงจรพัฒนา: เกณฑ์ M3 เขียนไว้ก่อน (milestones.md); ADR-0004 และ ADR-0005 บันทึกเหตุผล</span></li>
+        <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C15 ที่มาและสิทธิ์: เวกเตอร์ XSS เขียนเองตามแนว OWASP cheat sheet; schema SARIF ของ OASIS เก็บใน tests พร้อมที่มาและ hash; DOMPurify ใช้ภายใต้ Apache-2.0</span></li>
+        <li><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span><span>C3 Change management: PR + รีวิว + status checks + CODEOWNERS; CodeQL จับปัญหาได้จริงใน PR นี้; admin ยังข้ามได้ (ยอมรับตาม R9)</span></li>
+        <li><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span><span>C11 vendor record ของผู้ให้บริการ AI (เริ่ม M6)</span></li>
+        <li><span class="chip st-none"><i aria-hidden="true">○</i>ยังไม่เริ่ม</span><span>C14 ความถูกต้องของ release: SBOM, provenance (M7)</span></li>
+      </ul>
+    </div>
+    <div class="fn">
+      <h3>Map · เข้าใจบริบท</h3>
+      <p class="q">ระบบทำอะไร ใครใช้ เสี่ยงตรงไหน</p>
+      <div class="seg" role="img" aria-label="Map 2 ข้อ: ตรวจยืนยัน 1, ทำแล้ว 1"><span class="st-verified" style="flex:1"></span><span class="st-implemented" style="flex:1"></span></div>
+      <ul>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C2 แยก provider รูปแบบไฟล์ และ sanitizer ไว้หลัง port (test ทิศทาง dependency 37 ข้อครอบไฟล์ใหม่ทั้งหมด)</span></li>
+        <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C12 ความโปร่งใส: <code>docs/ai-literacy.md</code> และ <code>docs/scanner.md</code> บอกว่า scanner เห็นอะไรและไม่เห็นอะไร scan ผ่าน ≠ หน้าเว็บ accessible</span></li>
+      </ul>
+    </div>
+    <div class="fn">
+      <h3>Measure · วัดผล</h3>
+      <p class="q">ทดสอบอะไร ผลเป็นอย่างไร</p>
+      <div class="seg" role="img" aria-label="Measure 6 ข้อ: ตรวจยืนยัน 4, ทำแล้ว 1, gap 1"><span class="st-verified" style="flex:4"></span><span class="st-implemented" style="flex:1"></span><span class="st-gap" style="flex:1"></span></div>
+      <ul>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C4 lint, format, type check, test 338 ข้อ, Node smoke test ที่รัน scanner จริง, CodeQL</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C6 สแกนหา secret และ config จาก env เท่านั้น</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C16 ตัวตรวจ design contract (ไม่เปลี่ยน)</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C17 scanner หา tell ในโค้ด: fixture ล้มและผ่านทุกกฎ, SARIF ผ่าน schema ของ OASIS · ใหม่</span></li>
+        <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C8 contract ของ provider: fail closed เมื่อคำตอบผิดรูป</span></li>
+        <li><span class="chip st-gap"><i aria-hidden="true">✕</i>Gap</span><span>C10 ชุด eval (anti-slop, unsafe output, a11y, prompt injection, recall ของ scanner) · M7</span></li>
+      </ul>
+    </div>
+    <div class="fn">
+      <h3>Manage · จัดการความเสี่ยง</h3>
+      <p class="q">ลดความเสี่ยงอย่างไร เมื่อเกิดเหตุทำอย่างไร</p>
+      <div class="seg" role="img" aria-label="Manage 3 ข้อ: ตรวจยืนยัน 3"><span class="st-verified" style="flex:3"></span></div>
+      <ul>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C7 มาตราความรุนแรง P0 ถึง P3 ใช้ร่วมกัน (scanner ใช้มาตราเดียวกัน และเพิ่มระดับใน flow เสี่ยงสูง)</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C13 SECURITY.md + private vulnerability reporting</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C9 ตรวจ output ของ model: JSON Schema gate (M2) + sanitizer 45 เวกเตอร์ใน CI + CSP <b>ปิด G2</b> · การทดสอบในเบราว์เซอร์จริงยังทำด้วยมือ (G11, M4)</span></li>
+      </ul>
+    </div>
+  </div>
+  <details>
+    <summary>ดูตาราง mapping เต็ม (ISO 42001, ISO 27001, SOC 2, กฎหมาย, หลักฐาน)</summary>
+    <div class="table-wrap">
+      <table>
+        <caption>ผู้รับผิดชอบทุกแถว: OpesSemper Founder · ทบทวนครั้งถัดไป: checkpoint M4 · การ mapping เป็นการตีความของผู้จัดทำ ให้เจ้าของตรวจ · หลักฐานชี้ PR #5 และ CI run 50488625321</caption>
+        <thead><tr><th scope="col">Control</th><th scope="col">NIST AI RMF</th><th scope="col">ISO 42001</th><th scope="col">ISO 27001:2022</th><th scope="col">SOC 2</th><th scope="col">กฎหมาย / มาตรฐาน</th><th scope="col">หลักฐาน</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">C1 Lifecycle และแผนงาน</th><td>GOVERN 1.4</td><td>Cl. 6.1, 8.1</td><td>A.8.25</td><td>CC8.1</td><td>-</td><td>ADR-0004, ADR-0005, milestones.md</td></tr>
+          <tr><th scope="row">C2 แยกส่วนหลัง port</th><td>MAP 4.1</td><td>Annex A.6</td><td>A.8.27</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488625321">CI</a>, ADR-0001</td></tr>
+          <tr><th scope="row">C3 Change management</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/5">PR #5</a></td></tr>
+          <tr><th scope="row">C4 Quality gates</th><td>MEASURE 1.1</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488625321">CI</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488620580">CodeQL</a></td></tr>
+          <tr><th scope="row">C5 Supply chain</th><td>GOVERN 6.1, MAP 4.1</td><td>Annex A.10</td><td>A.5.21, A.8.8</td><td>CC9.2, CC7.1</td><td>-</td><td>bun.lock; <code>bun audit</code>; <code>tests/scanner/zero-dependency.test.ts</code></td></tr>
+          <tr><th scope="row">C6 Secret scan, env config</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.4, A.8.12</td><td>CC6.1</td><td>-</td><td>CI secret-scan</td></tr>
+          <tr><th scope="row">C7 Severity และ risk scoring</th><td>MANAGE 1.2</td><td>Cl. 6.1.2, 8.2</td><td>Cl. 6.1.2</td><td>CC3.2</td><td>-</td><td>severity.md + test</td></tr>
+          <tr><th scope="row">C8 Provider contract</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.29</td><td>CC7.1</td><td>-</td><td><code>tests/contract/</code></td></tr>
+          <tr><th scope="row">C9 ตรวจ output ของ model</th><td>MEASURE 2.7, MANAGE 1.3</td><td>Annex A.6</td><td>A.8.28</td><td>CC7.1</td><td>OWASP LLM05; ASVS 5.0.0 1.3.1, 1.3.4, 1.3.5, 1.2.2, 3.4.3, 2.2.1</td><td><code>tests/sanitizer/</code>, ADR-0005 (ผล Chromium)</td></tr>
+          <tr><th scope="row">C10 Eval set</th><td>MEASURE 2.1, 2.3</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.2</td><td>-</td><td>ไม่มี (M7)</td></tr>
+          <tr><th scope="row">C11 Vendor record</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.5.19 ถึง A.5.23</td><td>CC9.2</td><td>PDPA ม.28</td><td>ยังไม่ต้องมี (M6)</td></tr>
+          <tr><th scope="row">C12 ความโปร่งใสต่อผู้ใช้</th><td>GOVERN 4.2, MAP 1.1</td><td>Annex A.8</td><td>A.5.34</td><td>CC2.3</td><td>EU AI Act Art. 4, 50</td><td>README, <code>docs/ai-literacy.md</code>, <code>docs/scanner.md</code></td></tr>
+          <tr><th scope="row">C13 Incident และ disclosure</th><td>MANAGE 4.3</td><td>Cl. 10.2</td><td>A.5.24 ถึง A.5.26</td><td>CC7.3 ถึง CC7.5</td><td>PDPA ม.37(4) ถ้าขอบเขตเปลี่ยน</td><td>SECURITY.md, severity.md</td></tr>
+          <tr><th scope="row">C14 Release integrity</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td>ไม่มี (M7)</td></tr>
+          <tr><th scope="row">C15 ที่มาและสิทธิ์ของเนื้อหา</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.5.32</td><td>-</td><td>ลิขสิทธิ์ (ต้องให้ทนายตรวจ)</td><td>sources.md, <code>tests/fixtures/sarif/README.md</code></td></tr>
+          <tr><th scope="row">C16 ตัวตรวจ design contract</th><td>MEASURE 2.5</td><td>Annex A.6</td><td>A.8.29</td><td>-</td><td>WCAG 2.2 AA contrast</td><td><code>tests/integration/</code></td></tr>
+          <tr><th scope="row">C17 Scanner หา tell ในโค้ด · ใหม่</th><td>MEASURE 2.5</td><td>Annex A.6</td><td>A.8.29</td><td>-</td><td>WCAG 2.2: 2.4.7, 2.1.1, 4.1.2, 2.5.8, 4.1.3 (A/AA); 2.3.3 (AAA); ASVS 5.0.0 15.2.2, 1.3.12</td><td><code>tests/scanner/</code>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488625321">CI</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section aria-labelledby="h-depth">
+  <h2 id="h-depth">4b. ป้องกันสองชั้น: ผลทดสอบในเบราว์เซอร์จริง <span class="muted small">(NIST: Measure)</span></h2>
+  <p class="plain">ผมโหลดโค้ดอันตราย 45 แบบใน <b>Chromium 158</b> แบบละ 4 วิธี แล้ว hover และคลิกทุก element เพื่อดูว่า script รันได้หรือไม่ ผลคือ <b>แต่ละชั้นหยุดได้ครบทั้ง 45 แบบด้วยตัวเอง</b> ถ้าชั้นหนึ่งมีช่องโหว่ในอนาคต อีกชั้นยังกันไว้</p>
+  <div class="matrix" role="img" aria-label="ตาราง 2 คูณ 2: ไม่กรองและไม่มี CSP script รันได้ 26 จาก 45; ไม่กรองแต่มี CSP 0 จาก 45; กรองแต่ไม่มี CSP 0 จาก 45; กรองและมี CSP 0 จาก 45">
+    <div class="h"></div>
+    <div class="h"><b>ไม่มี CSP</b></div>
+    <div class="h"><b>มี CSP</b></div>
+    <div class="h"><b>ไม่กรอง</b></div>
+    <div class="cell bad"><b>26 / 45</b><span>รัน script ได้</span></div>
+    <div class="cell good"><b>0 / 45</b><span>CSP อย่างเดียวก็หยุดได้</span></div>
+    <div class="h"><b>กรองด้วย DOMPurify</b></div>
+    <div class="cell good"><b>0 / 45</b><span>sanitizer อย่างเดียวก็หยุดได้</span></div>
+    <div class="cell good"><b>0 / 45</b><span>ประตูจริงที่ M4 จะใช้</span></div>
+  </div>
+  <p class="small muted">อีก 19 แบบที่ไม่รันแม้ไม่มีการป้องกัน ต้องใช้เบราว์เซอร์รุ่นเก่า (เช่น <code>vbscript:</code>) หรือ Chromium บล็อกเอง · การทดสอบนี้รันด้วยมือด้วย Playwright วันที่ 19 ธ.ค. 2026 ยังไม่อยู่ใน CI (gap G11 ที่ M4) · ใน CI มี test 45 แบบเดียวกันที่ตรวจผลการกรองด้วย jsdom</p>
+</section>
+
+<section aria-labelledby="h-risk">
+  <h2 id="h-risk">5. แผนที่ความเสี่ยง <span class="muted small">(NIST: Manage)</span></h2>
+  <p class="plain">ยิ่งอยู่ <b>มุมขวาบน</b> ยิ่งอันตราย (เกิดง่ายและเสียหายมาก) คะแนน = โอกาสเกิด × ผลกระทบ ตำแหน่งในแผนที่คือระดับ<b>ก่อนแก้</b> รายการข้างแผนที่บอกว่าแต่ละข้อลดลงเหลือระดับไหนหลังแก้ ข้อใหม่ใน M3 คือ R14 และ R15 และ R2 เปลี่ยนเป็น “ทำแล้ว”</p>
+  <div class="heat-wrap">
+    <figure style="margin:0">
+      <div class="heat" role="img" aria-label="Heat map ความเสี่ยง 5 คูณ 5: R2 โอกาส 4 ผลกระทบ 4 ระดับ P0; R1 และ R6 โอกาส 3 ผลกระทบ 4 ระดับ P1; R3 และ R4 โอกาส 2 ผลกระทบ 5 ระดับ P1; R9 โอกาส 4 ผลกระทบ 3 ระดับ P1; R5 และ R15 โอกาส 4 ผลกระทบ 2 ระดับ P2; R7 R11 และ R13 โอกาส 2 ผลกระทบ 4 ระดับ P2; R8 และ R14 โอกาส 3 ผลกระทบ 3 ระดับ P2; R10 โอกาส 3 ผลกระทบ 2 ระดับ P2; R12 โอกาส 1 ผลกระทบ 3 ระดับ P3">
+        <div class="ax">5</div>
+        <div class="cell b2"><span class="b">P2</span></div><div class="cell b1"><span class="b">P1</span></div><div class="cell b0"><span class="b">P0</span></div><div class="cell b0"><span class="b">P0</span></div><div class="cell b0"><span class="b">P0</span></div>
+        <div class="ax">4</div>
+        <div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="rid">R5</span><span class="rid">R15</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R9</span><span class="b">P1</span></div><div class="cell b0"><span class="rid">R2</span><span class="b">P0</span></div><div class="cell b0"><span class="b">P0</span></div>
+        <div class="ax">3</div>
+        <div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="rid">R10</span><span class="b">P2</span></div><div class="cell b2"><span class="rid">R8</span><span class="rid">R14</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R1</span><span class="rid">R6</span><span class="b">P1</span></div><div class="cell b0"><span class="b">P0</span></div>
+        <div class="ax">2</div>
+        <div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="b">P2</span></div><div class="cell b2"><span class="rid">R7</span><span class="rid">R11</span><span class="rid">R13</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R3</span><span class="rid">R4</span><span class="b">P1</span></div>
+        <div class="ax">1</div>
+        <div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="rid">R12</span><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="b">P2</span></div>
+        <div></div><div class="ax">1</div><div class="ax">2</div><div class="ax">3</div><div class="ax">4</div><div class="ax">5</div>
+      </div>
+      <figcaption class="axis-title">แนวตั้ง: โอกาสเกิด (1 แทบไม่เกิด ถึง 5 เกิดแน่) · แนวนอน: ผลกระทบ (1 เล็กน้อย ถึง 5 รุนแรงมาก)</figcaption>
+    </figure>
+    <ol class="risks" aria-label="รายการความเสี่ยงและระดับหลังแก้">
+      <li><span class="rid">R2</span><div><p><b>Output ของ AI ถูกนำไปแสดงผลตรงๆ</b> เช่นโค้ด UI ที่มีสคริปต์อันตราย</p><p class="shift"><span class="pband b0">P0</span> → <span class="pband b3">P3</span> JSON Schema gate (M2) + DOMPurify allowlist + CSP ปิดทุกอย่าง (M3); 0 จาก 45 ใน Chromium · ที่เหลือ: M4 ต้องใช้ <code>prepareGeneratedUi</code> เป็นทางเดียว และช่องโหว่ใหม่ของ DOMPurify (Dependabot แจ้ง)</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R1</span><div><p><b>Prompt injection</b> จากเว็บ ไฟล์ดีไซน์ หรือผลจาก MCP ที่ดึงมา</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> กฎใน SKILL.md; scanner อ่านไฟล์เป็นข้อความ ไม่ทำตามคำสั่งในไฟล์; ยังไม่มี test · M5/M6/M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R6</span><div><p><b>มั่นใจผิดๆ</b>: plugin บอกว่าผ่าน ทั้งที่ยังไม่ได้ตรวจหรือตรวจไม่เจอ</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> M3: ไม่มีไฟล์ = exit 2, ไฟล์ที่ข้ามแจ้งพร้อมเหตุผล, เอกสารบอกว่า scan ผ่านไม่ได้แปลว่า accessible · หน้าจอจริงรอ M4</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R9</span><div><p><b>มีผู้ดูแลคนเดียว</b> ทั้งรีวิว รับมือเหตุ และ release</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b1">P1</span> ยอมรับไว้ก่อน ทบทวน 19 มี.ค. 2027 · CodeQL ช่วยรีวิวได้จริงใน PR นี้</p><p class="shift"><span class="chip st-verified"><i aria-hidden="true">✓</i>อนุมัติแล้ว 19 ธ.ค. 2026</span></p></div></li>
+      <li><span class="rid">R3</span><div><p><b>Dependency หรือ GitHub Action ถูกแทรกโค้ดร้าย</b></p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> pin ตรงเวอร์ชัน, lockfile, audit, OSV · M3 เพิ่ม <code>dompurify</code> (0 dependency) ใน runtime; <code>jsdom</code> เป็น dev เท่านั้น ไม่อยู่ใน bundle; scanner ไม่มี dependency · SBOM ที่ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R4</span><div><p><b>API key หลุด</b> เข้า repo, log หรือ prompt</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> env เท่านั้น + gitleaks; ASVS L2 ที่ M6</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R14</span><div><p><b>Scanner พลาด (false negative) หรือเตือนผิด (false positive)</b> จนคนเลิกเชื่อ · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> รายงานเฉพาะที่แน่ใจ, fixture ทุกกฎ, ignore comment สำหรับทางเลือกที่ตั้งใจ · ยังไม่ได้วัด recall ในโปรเจกต์จริง (M7)</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R15</span><div><p><b>ใช้ ignore comment ปิดเสียงเตือน</b> (agent มักทำเพื่อให้ผ่าน) · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> ต้องมีเหตุผล, ไม่มีเหตุผล = IGN-01, ที่ถูกปิดยังอยู่ใน JSON และ SARIF ให้ reviewer เห็น, SKILL.md ห้ามเพิ่มเพื่อให้ผ่าน</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R8</span><div><p><b>ผู้ใช้ไม่รู้ว่าข้อมูลไปที่ผู้ให้บริการ AI</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> README + <code>docs/ai-literacy.md</code> ข้อ 1</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R5</span><div><p><b>Spec DESIGN.md (alpha) เปลี่ยน</b> แล้วทำให้ระบบพัง</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> pin tag 0.5.0 + hash ของ spec + adapter เดียว + ADR-0003 + conformance ใน CI</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R7</span><div><p><b>อ้างการ comply เกินจริง</b> หรือจัดประเภทตามกฎหมายผิด</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> กติกาการใช้คำ + ทนายตรวจ · เอกสาร scanner ระบุว่าไม่ได้แปลว่าผ่าน WCAG</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R11</span><div><p><b>เนื้อหาใน <code>skills/</code> ถูกแก้ให้มีคำสั่งอันตราย</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> รีวิว PR + branch protection + CODEOWNERS</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+      <li><span class="rid">R13</span><div><p><b>บั๊กในตัวอ่านทำให้ input ผิดรูปลอดผ่าน หรือทำให้ระบบค้าง</b> · M3 เกิดใน branch อีก 2 แบบและแก้แล้ว: stack overflow เมื่อโค้ดซ้อนลึกมาก และ regex ช้าแบบ polynomial ที่ CodeQL เจอ (บรรทัดยาว 1 MiB อาจทำให้ CI ค้างหลายนาที)</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> จำกัดขนาดและความลึก + regression test ทุกกรณี + CodeQL ใน PR · ยังไม่ได้ทำ fuzzing</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R10</span><div><p><b>Catalogue ล้าสมัยหรือคำแนะนำผิด</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> test บังคับให้ id และระดับของ scanner ตรงกับ <code>tells.md</code>; ทบทวนทุก release; วัดด้วย eval ที่ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
+      <li><span class="rid">R12</span><div><p><b>คัดลอกเนื้อหาที่มีลิขสิทธิ์</b> โดยไม่ตั้งใจ</p><p class="shift"><span class="pband b3">P3</span> → <span class="pband b3">P3</span> เขียนใหม่ทั้งหมด; schema SARIF ของ OASIS เก็บไว้ทั้งไฟล์เพื่อใช้ทดสอบเท่านั้น พร้อมที่มา</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="h-measure">
+  <h2 id="h-measure">6. ผลการตรวจรอบนี้ <span class="muted small">(NIST: Measure)</span></h2>
+  <p class="plain">ผ่าน <b>9 จาก 14</b> รายการ รอบนี้<b>ไม่มีการเรียก model เลย</b> จึงไม่มีคะแนน anti-slop, unsafe output, a11y regression หรือผล prompt injection ให้บันทึกตามกฎ A5.35</p>
+  <ul class="checks">
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Test ทั้งหมด 338 ผ่าน, 0 ล้มเหลว (163 เดิม + 175 ใหม่)</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>เกณฑ์ออก M3 ครบ 3 ข้อ: fixture ล้มและผ่านทุกกฎ; SARIF ผ่าน schema 2.1.0 ของ OASIS (pin commit + SHA-256); รันได้ทั้ง Bun และ Node 22</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Zero dependency: test ไล่ import graph และตรวจ bundle ว่าไม่มี dompurify, ajv, yaml; scanner 67.6 KB</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Sanitizer: 45 input อันตรายไม่เหลือ element ต้องห้าม, <code>on*</code> หรือ URL อันตราย; กรองสองรอบได้ผลเดิม; หน้าจอธรรมดาผ่านโดยไม่เปลี่ยน</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>CodeQL เจอ 4 alert ใน PR #5 (regex ช้า 3, จุดจบ comment HTML 1) แก้แล้ว: regression test ใช้เวลา 8.1 และ 3.4 วินาทีก่อนแก้ ไม่ถึง 20 ms หลังแก้; CodeQL รอบใหม่ผ่าน</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Input อันตราย: ซ้อนลึก 50,000 ชั้นไม่ crash; ไฟล์ 1 MB อ่านเสร็จใน 0.2 ถึง 0.6 วินาที; ignore comment ใช้ได้ในไฟล์ CRLF (บั๊กที่เจอระหว่างเขียน test)</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Lint, format, type check strict, build, dependency audit 0 ช่องโหว่ จาก 174 package</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Dogfood: scanner บน repo นี้เจอแค่ fixture ที่ตั้งใจให้ผิด; <code>docs/</code> และ <code>skills/</code> (รวมรายงาน GRC ทุกฉบับ และฉบับนี้) ผ่าน</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>CI บน PR #5: check, secret-scan, OSV-Scanner และ CodeQL สำเร็จทั้งหมด</span></li>
+    <li><span class="chip st-progress"><i aria-hidden="true">…</i>บางส่วน</span><span>ทดสอบใน Chromium 158: 0 จาก 45 ผ่านทุกชั้น แต่รันด้วยมือ ยังไม่อยู่ใน CI · G11 (M4)</span></li>
+    <li><span class="chip st-progress"><i aria-hidden="true">…</i>บางส่วน</span><span>Hook ของ Claude Code: ทดสอบกับ event ที่บันทึกไว้ ยังไม่ได้ลองใน session จริง</span></li>
+    <li><span class="chip st-gap"><i aria-hidden="true">✕</i>ยังไม่วัด</span><span>Scanner จับได้กี่เปอร์เซ็นต์ในโปรเจกต์จริง (recall, false positive) · M7, G4</span></li>
+    <li><span class="chip st-gap"><i aria-hidden="true">✕</i>ยังไม่วัด</span><span>ทดสอบ prompt injection (M7)</span></li>
+    <li><span class="chip st-gap"><i aria-hidden="true">✕</i>ยังไม่วัด</span><span>คะแนน anti-slop และ a11y ก่อน/หลังใช้ skill (M7) · SKILL.md เปลี่ยน 1 จุดในรอบนี้</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-road">
+  <h2 id="h-road">7. แผนปิด gap ตาม milestone</h2>
+  <p class="plain">ทุก milestone จบด้วย checkpoint และรายงาน GRC ฉบับใหม่ ป้ายสีแดงคือ gap ที่จะปิดใน milestone นั้น</p>
+  <ol class="road">
+    <li><span class="m">M0 Foundation</span><span class="t">รวมแล้ว (PR #1)</span><span class="grc">รายงาน M0</span></li>
+    <li><span class="m">M1 Skill core</span><span class="t">รวมแล้ว (PR #2)</span><span class="grc">รายงาน M1</span></li>
+    <li><span class="m">M2 Design contract</span><span class="t">รวมแล้ว (PR #4)</span><span class="grc">รายงาน M2</span></li>
+    <li class="now"><span class="m">M3 Scanner</span><span class="t">ตอนนี้ · รอรีวิว PR #5 · ปิด G2</span><span class="grc">รายงานฉบับนี้</span></li>
+    <li><span class="m">M4 Visual</span><span class="t">screenshot 4 ขนาดจอ, ใช้ประตูกรองจริง</span><span class="gap">G11 ทดสอบ XSS ในเบราว์เซอร์ใน CI</span></li>
+    <li><span class="m">M5 Critique</span><span class="t">รีวิวอิสระ, commands</span></li>
+    <li><span class="m">M6 Providers</span><span class="t">adapter หลายเจ้า, shims, hook ของ agent อื่น</span></li>
+    <li><span class="m">M7 Eval + release</span><span class="t">ชุด eval, SBOM</span><span class="gap">G4 eval set + recall ของ scanner</span><span class="gap">G6 SBOM, provenance</span><span class="gap">G10 DTCG schema</span></li>
+  </ol>
+  <details>
+    <summary>ดูรายละเอียด gap ทั้ง 11 ข้อ (ปิดแล้ว 6, เปิดอยู่ 5)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Gap</th><th scope="col">อ้างอิง</th><th scope="col">สิ่งที่ต้องทำ</th><th scope="col">กำหนด</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">G1 branch protection ของ main</th><td>ISO 27001 A.8.32; SOC 2 CC8.1</td><td>ตั้งครบ; admin ข้ามได้ตาม R9</td><td>ปิดแล้ว 19 ธ.ค. 2026</td></tr>
+          <tr><th scope="row">G2 ตรวจ output ของ model</th><td>NIST MEASURE 2.7; OWASP LLM05; ASVS 5.0.0 1.3.1, 1.3.4, 1.3.5, 3.4.3, 2.2.1</td><td>M2: JSON Schema gate · M3: DOMPurify allowlist + CSP + <code>prepareGeneratedUi</code>, 45 เวกเตอร์ใน CI</td><td>ปิดแล้ว (PR #5, รอ merge)</td></tr>
+          <tr><th scope="row">G3 ไม่มี SECURITY.md</th><td>ISO 27001 A.5.24</td><td>เขียนนโยบาย</td><td>ปิดแล้ว (PR #2)</td></tr>
+          <tr><th scope="row">G4 ไม่มีชุด eval</th><td>NIST MEASURE 2.1; A3.13, A5.35</td><td>ตัวอย่างดี/แย่แบบมีเวอร์ชัน; วัด recall และ false positive ของ scanner บนโปรเจกต์จริง; scanner เมื่อใช้และไม่ใช้ skill</td><td>M7</td></tr>
+          <tr><th scope="row">G5 สถานะทางกฎหมายยังเป็นการประเมินเบื้องต้น</th><td>EU AI Act Art. 4, 50; PDPA</td><td>ทนายตรวจ; ตรวจ EUR-Lex ซ้ำ (เข้าจาก environment ไม่ได้) · แนะนำไม่ tag release จนกว่าจะผ่านข้อนี้</td><td>ก่อน release สาธารณะ</td></tr>
+          <tr><th scope="row">G6 ไม่มี SBOM, provenance</th><td>NIST SSDF PS.3; SLSA</td><td>ทำอัตโนมัติใน release workflow</td><td>M7</td></tr>
+          <tr><th scope="row">G7 การยอมรับ R9</th><td>NIST GOVERN 2.1</td><td>เจ้าของอนุมัติ ทบทวน 19 มี.ค. 2027</td><td>ปิดแล้ว</td></tr>
+          <tr><th scope="row">G8 Private vulnerability reporting</th><td>ISO 27001 A.5.24</td><td>เปิดแล้ว</td><td>ปิดแล้ว</td></tr>
+          <tr><th scope="row">G9 เอกสาร AI literacy</th><td>EU AI Act Art. 4</td><td><code>docs/ai-literacy.md</code> (M3 เพิ่มส่วน scanner และประตูกรอง)</td><td>ปิดแล้ว (PR #4)</td></tr>
+          <tr><th scope="row">G10 DTCG export ยังไม่ได้ตรวจกับ schema ทางการ</th><td>W3C DTCG Format Module 2025.10; A4.27</td><td>ตรวจกับ JSON Schema ทางการใน CI · ต้องอนุญาต host designtokens.org</td><td>เมื่อ host ได้รับอนุญาต, อย่างช้า M7</td></tr>
+          <tr><th scope="row">G11 ทดสอบ XSS ในเบราว์เซอร์จริงยังไม่อยู่ใน CI · ใหม่</th><td>NIST MEASURE 2.7; ASVS 5.0.0 3.4.3</td><td>ย้ายการทดสอบ Chromium (45 แบบ × 4 วิธี) เข้า CI พร้อม Playwright</td><td>M4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section aria-labelledby="h-claims">
+  <h2 id="h-claims">8. เราอ้างอะไรได้บ้างกับแต่ละมาตรฐาน</h2>
+  <p class="plain">ยังไม่มีอะไรถึงขั้น <b>“ได้รับการรับรอง”</b> และไม่อยู่ในแผน Scanner ตรวจ<b>รูปแบบ 6 แบบในโค้ด</b>ได้ แต่ไม่ได้แปลว่าหน้าเว็บที่สร้างออกมา “ผ่าน WCAG 2.2 AA” ห้ามอ้างแบบนั้น</p>
+  <div class="ladder">
+    <div class="rung"><h3>1 · Mapped to</h3><p class="d">จับคู่ control กับมาตรฐานแล้ว ยังไม่ได้ประเมินครบ</p>
+      <ul><li>ISO/IEC 42001:2023</li><li>ISO/IEC 27001:2022</li><li>SOC 2 (Security)</li><li>OWASP ASVS 5.0.0 (L1 ทั้งระบบ)</li></ul></div>
+    <div class="rung"><h3>2 · Self-assessed</h3><p class="d">ประเมินตนเองแล้ว มีหลักฐาน</p>
+      <ul><li>NIST AI RMF + AI 600-1 (บางส่วน)</li><li>WCAG 2 contrast ของ token (มี test)</li><li>รูปแบบ WCAG 6 แบบในโค้ด (มี fixture)</li><li>ASVS 1.3.1, 1.3.4, 3.4.3 สำหรับ preview (มี test)</li><li>EU AI Act, PDPA: ประเมินเบื้องต้น, รอทนาย</li></ul></div>
+    <div class="rung"><h3>3 · Public badge</h3><p class="d">ผ่านเกณฑ์สาธารณะที่ตรวจสอบได้</p>
+      <ul><li>OpenSSF Best Practices (เป้าหมาย M7 ยังไม่ได้สมัคร)</li></ul></div>
+    <div class="rung empty"><h3>4 · Certified</h3><p class="d">มีผู้ตรวจภายนอกออกใบรับรอง</p>
+      <ul><li>ไม่มี และไม่อยู่ในแผน</li></ul></div>
+  </div>
+  <div class="ladder-axis" aria-hidden="true"><span>หลักฐานน้อย</span><span>หลักฐานมาก</span></div>
+</section>
+
+<section aria-labelledby="h-log">
+  <h2 id="h-log">9. การเปลี่ยนแปลง เหตุการณ์ และการอนุมัติ</h2>
+  <ul>
+    <li><b>เหตุการณ์ (incident):</b> ไม่มี ปัญหา 3 เรื่องถูกพบใน branch ก่อน merge และไม่เคย release: stack overflow เมื่อซ้อนลึก, regex ช้าแบบ polynomial (CodeQL), ignore comment ใช้ไม่ได้ในไฟล์ CRLF ทั้งหมดแก้แล้วพร้อม regression test บันทึกในความเสี่ยง R13</li>
+    <li><b>การเปลี่ยนแปลง:</b> เพิ่ม scanner, รายงาน JSON และ SARIF, hook, ประตูกรอง UI และ CSP, คู่มือ scanner (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/5">PR #5</a>) SKILL.md เปลี่ยน 1 จุด (บอกให้ agent รัน scanner หลังแก้โค้ด UI) ซึ่งเป็นการเปลี่ยน prompt ที่มีผลต่อพฤติกรรม: ยังไม่มีชุด eval จึงไม่มีผลเทียบก่อน/หลัง (กฎ A3.13, A5.31) ไม่มีการเปลี่ยน model, provider หรือ data flow ออกนอกเครื่อง</li>
+    <li><b>Dependency ใหม่:</b> <code>dompurify@3.5.1</code> (MPL-2.0 OR Apache-2.0, 0 dependency) ใน runtime; <code>jsdom@30.1.3</code>, <code>@types/jsdom@30.0.0</code>, <code>ajv-draft-04@1.0.0</code> (MIT) สำหรับ test เท่านั้น · jsdom 31.3.0 รันบน Bun 1.4 ไม่ได้ Dependabot จึงข้ามเวอร์ชัน 31 ขึ้นไปไว้ก่อน</li>
+    <li><b>การตัดสินใจของเจ้าของ:</b> ยืนยัน ADR-0003 และ merge PR #4 (19 ธ.ค. 2026) · ยืนยัน ADR-0004 (scanner) และ ADR-0005 (DOMPurify และ CSP) และสั่ง merge PR #5 ในฐานะ admin (19 ธ.ค. 2026)</li>
+    <li><b>การอนุมัติ PR #5:</b> เจ้าของ (OpesSemper Founder) อนุมัติ 19 ธ.ค. 2026 · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
+    <li><b>ทบทวนครั้งถัดไป:</b> checkpoint M4 หรือ 19 มี.ค. 2027 แล้วแต่อย่างไหนถึงก่อน</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>แหล่งอ้างอิงและหลักฐาน</h2>
+    <ul>
+      <li>หลักฐาน: <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/5">PR #5</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488625321">CI run 50488625321</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50488620580">CodeQL run 50488620580</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/milestones">GitHub milestones</a></li>
+      <li><a href="https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en">OWASP ASVS 5.0.0</a> (ข้อ 1.2.2, 1.3.1, 1.3.4, 1.3.5, 1.3.12, 3.4.3, 15.2.2 อ่านจากต้นฉบับ 19 ธ.ค. 2026) · <a href="https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/">OWASP LLM05:2025</a></li>
+      <li>SARIF 2.1.0 schema จาก <a href="https://github.com/oasis-tcs/sarif-spec/tree/d428b42f8d4770c02cad2978d55b17252462eb2b">oasis-tcs/sarif-spec @ d428b42f</a> (SHA-256 ใน <code>tests/fixtures/sarif/README.md</code>) · DOMPurify 3.5.1 จาก npm (ตรวจ licence ใน package.json)</li>
+      <li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>: เลขข้อและระดับ (A, AA, AAA) มาจากความรู้ของผู้จัดทำ ไม่ได้เปิดอ่านซ้ำรอบนี้</li>
+      <li>Template: <a href="https://claude.ai/artifact/1NjwnSUH4QA7bHSoGebQJY">GRC reporting rules and template</a> · รายงานก่อนหน้า: <code>2026-12-19-m2-design-contract.html</code></li>
+      <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/">NIST AI RMF Core</a> · <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf">NIST AI 600-1</a> (รหัส subcategory มาจากความรู้ของผู้จัดทำ ยังไม่ได้เทียบทีละบรรทัด)</li>
+      <li>วันที่ EU (Omnibus 2026/1744 มีผล 27 ก.ค. 2026; Art. 50 ตั้งแต่ 2 ส.ค. 2026) มาจากรายงาน M0 ยังไม่ได้ตรวจซ้ำบน EUR-Lex</li>
+    </ul>
+    <p>ไฟล์นี้เปิดได้แบบออฟไลน์ ไม่มีสคริปต์ และไม่โหลดอะไรจากภายนอก · OpesSemperDesigner · Apache-2.0</p>
+  </div>
+</footer>
+</body>
+</html>
