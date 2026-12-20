@@ -1,6 +1,6 @@
 # ADR-0006: Visual verification renders in headless Chrome through playwright-core
 
-- Status: Proposed (awaiting owner confirmation on the M4 PR)
+- Status: Accepted (owner confirmed 2026-12-20 on a decision card in the project chat)
 - Date: 2026-12-19
 - Refs: project instructions B5.4, B7, A1.2, A4.19, A4.21, A4.22, A4.24; ADR-0005; OWASP Top 10 for LLM Applications
   2025 LLM05, LLM06, LLM10; OWASP ASVS 5.0.0 1.3.1, 3.4.3; gap G11 in the M3 GRC report; milestone M4
