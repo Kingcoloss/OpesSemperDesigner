@@ -41,21 +41,38 @@ export class DomPurifySanitizer implements HtmlSanitizer {
 
 	sanitize(html: string): SanitizedHtml {
 		const clean = this.purify.sanitize(html, PREVIEW_SANITIZER_CONFIG);
-		const removed: RemovedItem[] = [];
+		const raw: RawRemoved[] = [];
 		for (const item of this.purify.removed) {
 			if ("element" in item && item.element) {
-				const name = item.element.nodeName.toLowerCase();
-				// FORCE_BODY adds and then removes a <remove> placeholder of its own.
-				if (name !== "remove" && name !== "#text")
-					removed.push({ kind: "element", name });
+				raw.push({ element: item.element.nodeName });
 			} else if ("attribute" in item && item.attribute) {
-				removed.push({
-					kind: "attribute",
-					name: item.attribute.name.toLowerCase(),
-					element: item.from.nodeName.toLowerCase(),
-				});
+				raw.push({ attribute: item.attribute.name, from: item.from.nodeName });
 			}
 		}
-		return { html: clean, removed };
+		return { html: clean, removed: toRemovedItems(raw) };
 	}
+}
+
+/** DOMPurify's `removed` list reduced to names, so it can cross from a browser page as plain data. */
+export type RawRemoved =
+	| { readonly element: string }
+	| { readonly attribute: string; readonly from: string };
+
+export function toRemovedItems(raw: readonly RawRemoved[]): RemovedItem[] {
+	const removed: RemovedItem[] = [];
+	for (const item of raw) {
+		if ("element" in item) {
+			const name = item.element.toLowerCase();
+			// FORCE_BODY adds and then removes a <remove> placeholder of its own.
+			if (name !== "remove" && name !== "#text")
+				removed.push({ kind: "element", name });
+		} else {
+			removed.push({
+				kind: "attribute",
+				name: item.attribute.toLowerCase(),
+				element: item.from.toLowerCase(),
+			});
+		}
+	}
+	return removed;
 }

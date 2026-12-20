@@ -19,5 +19,6 @@ export interface SanitizedHtml {
 export interface HtmlSanitizer {
 	/** Library and version, e.g. `dompurify@3.5.1`, recorded with each preview. */
 	readonly id: string;
-	sanitize(html: string): SanitizedHtml;
+	/** May be asynchronous when the sanitizer runs in a browser (ADR-0006). */
+	sanitize(html: string): SanitizedHtml | Promise<SanitizedHtml>;
 }

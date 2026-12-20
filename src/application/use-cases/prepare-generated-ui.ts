@@ -23,18 +23,18 @@ export type PreparedUi =
  * Raw model output is never returned: it is size-capped, passed through the allowlist sanitizer and
  * wrapped in a document that carries the preview CSP. Fails closed when the sanitizer fails.
  */
-export function prepareGeneratedUi(
+export async function prepareGeneratedUi(
 	result: ModelResult,
 	sanitizer: HtmlSanitizer,
 	maxBytes: number = MAX_OUTPUT_BYTES,
-): PreparedUi {
+): Promise<PreparedUi> {
 	if (!result.ok) return { ok: false, error: result.error };
 	if (new TextEncoder().encode(result.text).length > maxBytes) {
 		return failed(`Generated UI is larger than ${maxBytes} bytes.`);
 	}
-	let sanitized: ReturnType<HtmlSanitizer["sanitize"]>;
+	let sanitized: Awaited<ReturnType<HtmlSanitizer["sanitize"]>>;
 	try {
-		sanitized = sanitizer.sanitize(result.text);
+		sanitized = await sanitizer.sanitize(result.text);
 	} catch {
 		return failed("The sanitizer failed, so nothing is rendered.");
 	}

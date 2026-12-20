@@ -37,3 +37,12 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - Dependencies: `dompurify` 3.5.1 (runtime, not in the scanner bundle); `jsdom` 30.1.3, `@types/jsdom` 30.0.0 and `ajv-draft-04` 1.0.0 (dev only). Dependabot ignores jsdom 31+, which does not run under Bun 1.4.
 - Biome lint and tsc skip `tests/fixtures/**` (fixtures are intentionally bad code).
 - GRC checkpoint report for M3 in `docs/grc/reports/`.
+- M4 visual verification: `opessemper-visual` CLI renders a generated HTML page in headless Chrome and writes full-page screenshots at 390, 768, 1280 and 1440 px; scripts off, network blocked, refused loads reported; FLR-11 sideways scroll as a P0 finding; exit 0 pass, 1 finding, 2 "visual verification incomplete" or usage error (ADR-0006).
+- `BrowserLauncher` and `VisualBrowser` ports, `verifyVisual` use case, Playwright adapter that runs DOMPurify inside the rendering browser; JSON report schema `schemas/visual-report.v1.schema.json`; user guide `docs/visual.md`.
+- Browser tests in CI (closes gap G11): the 45 XSS vectors in real Chromium with scripts on, four ways (unprotected control, CSP only, sanitizer only, full gate).
+- Dependency: `playwright-core` 1.66.1 (runtime, external to the bundle; no browser download).
+- GRC checkpoint report for M4 in `docs/grc/reports/`.
+
+### Changed
+
+- `HtmlSanitizer.sanitize` may return a promise and `prepareGeneratedUi` is now async (it fails closed on a rejected promise too).
