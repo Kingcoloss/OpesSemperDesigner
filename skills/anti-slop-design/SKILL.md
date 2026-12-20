@@ -97,6 +97,7 @@ clickable `div`s, motion without reduced-motion handling, targets under 24 px, s
 and `:invalid` styling before interaction. Record a deliberate choice on the line above with
 `opessemper-ignore RULE-ID: reason`; never add one only to pass. For a generated HTML page, run
 `opessemper-visual page.html`: it sanitizes the page, renders it with scripts and network off, writes full-page
-screenshots at 390, 768, 1280 and 1440 px and reports sideways scroll (FLR-11). Open and look at every screenshot.
+screenshots at 390, 768, 1280 and 1440 px and reports sideways scroll (FLR-11). For an app on a running dev
+server, use `opessemper-visual --url http://localhost:PORT/path` instead. Open and look at every screenshot.
 Exit 2 or "VISUAL VERIFICATION INCOMPLETE" means nothing was verified: say so. The reviewer commands ship later;
 until then the rest of the Floor and the catalogue are checked by hand on the screenshots; report that honestly.

@@ -1,3 +1,4 @@
+import type { RemovedItem } from "../../application/ports/html-sanitizer.ts";
 import type { VisualReport } from "../../application/use-cases/verify-visual.ts";
 import { VISUAL_TOOL } from "./tool.ts";
 
@@ -22,7 +23,9 @@ export function toVisualJson(
 		verification: "complete",
 		pass: report.pass,
 		browser: report.browser,
-		sanitizer: report.sanitizer,
+		...(report.mode === "html"
+			? { mode: "html", sanitizer: report.sanitizer }
+			: { mode: "url", url: report.url }),
 		captures: report.captures.map((c, i) => ({
 			width: c.viewport.width,
 			height: c.viewport.height,
@@ -38,18 +41,18 @@ export function toVisualJson(
 			message: f.message,
 			fix: f.fix,
 		})),
-		removed: distinctRemoved(report).slice(0, MAX_REMOVED),
+		...(report.mode === "html"
+			? { removed: distinctRemoved(report.removed).slice(0, MAX_REMOVED) }
+			: {}),
 		blocked: report.blocked,
 	};
 }
 
 const MAX_REMOVED = 100;
 
-function distinctRemoved(
-	report: Extract<VisualReport, { verification: "complete" }>,
-) {
-	const seen = new Map<string, (typeof report.removed)[number]>();
-	for (const r of report.removed)
+function distinctRemoved(removed: readonly RemovedItem[]): RemovedItem[] {
+	const seen = new Map<string, RemovedItem>();
+	for (const r of removed)
 		seen.set(`${r.kind}:${r.element ?? ""}:${r.name}`, r);
 	return [...seen.values()];
 }
@@ -69,7 +72,11 @@ export function formatVisualText(
 	for (const f of report.findings) {
 		lines.push(`${f.severity} ${f.ruleId} ${f.message}`, `    fix: ${f.fix}`);
 	}
-	if (report.removed.length > 0) {
+	if (report.mode === "url") {
+		lines.push(
+			`rendered ${report.url} with scripts on; only its own origin could load`,
+		);
+	} else if (report.removed.length > 0) {
 		const names = [
 			...new Set(
 				report.removed.map((r) =>
@@ -82,7 +89,7 @@ export function formatVisualText(
 	for (const note of report.blocked)
 		lines.push(`not loaded in preview: ${note}`);
 	lines.push(
-		`${report.pass ? "PASS" : "FAIL"}: ${report.captures.length} screenshots (${report.browser}, ${report.sanitizer}); ${report.findings.length} finding${report.findings.length === 1 ? "" : "s"}. Look at every screenshot before calling the design done.`,
+		`${report.pass ? "PASS" : "FAIL"}: ${report.captures.length} screenshots (${report.browser}${report.mode === "html" ? `, ${report.sanitizer}` : ", dev server"}); ${report.findings.length} finding${report.findings.length === 1 ? "" : "s"}. Look at every screenshot before calling the design done.`,
 	);
 	return lines.join("\n");
 }

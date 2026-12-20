@@ -8,6 +8,7 @@ you (or the agent) can look at every width before calling a design done. Decisio
 opessemper-visual page.html                      # text report, screenshots in .opessemper/visual/
 opessemper-visual page.html --format json        # JSON, schema: schemas/visual-report.v1.schema.json
 opessemper-visual page.html --out shots --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+opessemper-visual --url http://localhost:5173/dashboard   # your running dev server, scripts on (ADR-0007)
 ```
 
 ## What it does
@@ -19,6 +20,19 @@ opessemper-visual page.html --out shots --browser "/Applications/Google Chrome.a
 4. Loads the result with the deny-by-default preview CSP and JavaScript off, one browser context per width.
 5. Writes `<name>-<width>.png` and measures the page. Content wider than the screen is **FLR-11** (P0): the page
    scrolls sideways.
+
+## Dev server mode (`--url`)
+
+For apps that need JavaScript (React, Vue, Svelte, Vite, Next.js), start your dev server and pass its URL. Decision
+record: [ADR-0007](adr/0007-visual-dev-server-mode.md).
+
+- Only `localhost`, `127.0.0.1` or `[::1]` over `http` or `https`; anything else is refused before a browser starts.
+- Scripts run. The browser can reach only that host and port: every other origin, including other local ports and
+  redirects to them, is blocked inside the browser and listed in the report.
+- No sanitizer and no preview CSP: this is your own project as your dev server serves it.
+- Server not running, a redirect off the origin, or a missing width gives exit 2 "visual verification incomplete".
+- The tool waits for `load` and up to 3 s for the network to go quiet. Check the screenshots for loading states.
+- An API on another port, sign-in and cookies are not available, so screens that need them render without them.
 
 ## Results and exit codes
 
@@ -39,7 +53,7 @@ tool does not fall back to another browser.
 
 ## Limits
 
-- Pages that need JavaScript (React, Vue, Tailwind's CDN script) render without it. Inline the CSS you need.
+- In file mode, pages that need JavaScript render without it. Use `--url` with your dev server instead.
 - Screenshots use the fonts installed on the machine; treat them as review evidence, not pixel baselines.
 - Pages taller than 16,384 px are cut, and the report says so.
 - Overlap, clipped text and the rest of the tell catalogue need a person or the reviewer (M5) to look at the images.

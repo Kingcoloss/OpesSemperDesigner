@@ -146,6 +146,75 @@ describe("opessemper-visual", () => {
 		);
 	});
 
+	test("--url renders a loopback dev server and lets the browser reach only its origin", async () => {
+		const seen: (string | undefined)[] = [];
+		let launcher = fakeLauncher();
+		const factory: LauncherFactory = (options) => {
+			seen.push(options.allowOrigin);
+			launcher = fakeLauncher();
+			return launcher;
+		};
+		const { code, stdout } = await run(
+			["--url", "http://localhost:5173/app/", "--format", "json"],
+			factory,
+		);
+		expect(code).toBe(0);
+		const json = JSON.parse(stdout);
+		expect(validate(json)).toBe(true);
+		expect(json).toMatchObject({
+			mode: "url",
+			url: "http://localhost:5173/app/",
+		});
+		expect(json.removed).toBeUndefined();
+		expect(json.captures[0].screenshot).toBe(
+			".opessemper/visual/localhost_5173_app-390.png",
+		);
+		expect(seen).toEqual(["http://localhost:5173"]);
+		expect(launcher.log.urls).toEqual(["http://localhost:5173/app/"]);
+		const file = await run(["page.html", "--format", "json"], factory);
+		expect(JSON.parse(file.stdout).mode).toBe("html");
+		expect(seen).toEqual(["http://localhost:5173", undefined]);
+	});
+
+	test("--url refuses anything but loopback, without starting a browser", async () => {
+		let launched = false;
+		const factory = () => {
+			launched = true;
+			return fakeLauncher();
+		};
+		for (const url of [
+			"https://example.com/",
+			"http://169.254.169.254/",
+			"file:///etc/passwd",
+		]) {
+			const { code, stdout } = await run(
+				["--url", url, "--format", "json"],
+				factory,
+			);
+			expect(code).toBe(2);
+			const json = JSON.parse(stdout);
+			expect(validate(json)).toBe(true);
+			expect(json.verification).toBe("incomplete");
+		}
+		expect(launched).toBe(false);
+	});
+
+	test("--url with a file, or twice, is a usage error", async () => {
+		expect(
+			(await run(["page.html", "--url", "http://localhost:1/"])).code,
+		).toBe(2);
+		expect(
+			(
+				await run([
+					"--url",
+					"http://localhost:1/",
+					"--url",
+					"http://localhost:2/",
+				])
+			).code,
+		).toBe(2);
+	});
+
 	test("the tool version matches package.json", () => {
 		const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
 		expect(VISUAL_TOOL.version).toBe(pkg.version);

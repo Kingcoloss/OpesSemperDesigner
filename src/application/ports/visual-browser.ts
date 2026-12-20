@@ -1,3 +1,4 @@
+import type { LocalUrl } from "../../domain/visual/local-url.ts";
 import type { Viewport } from "../../domain/visual/render-check.ts";
 import type { HtmlSanitizer } from "./html-sanitizer.ts";
 
@@ -18,8 +19,8 @@ export interface RenderResult {
 }
 
 /**
- * A running browser that both sanitizes and renders generated UI (ADR-0006). It is only given documents that
- * came out of prepareGeneratedUi, through the verifyVisual use case.
+ * A running browser that both sanitizes and renders generated UI (ADR-0006). `render` is only given documents
+ * that came out of prepareGeneratedUi, through the verifyVisual use case.
  */
 export interface VisualBrowser {
 	/** Browser name and version, recorded with each report. */
@@ -27,6 +28,14 @@ export interface VisualBrowser {
 	readonly sanitizer: HtmlSanitizer;
 	render(
 		preview: { readonly document: string; readonly csp: string },
+		viewports: readonly Viewport[],
+	): Promise<RenderResult>;
+	/**
+	 * Renders a running dev server on this machine with scripts on (ADR-0007). Only `target.origin` may be loaded;
+	 * every other request is refused and listed in `blocked`. Throws if the page ends up on another origin.
+	 */
+	renderUrl(
+		target: LocalUrl,
 		viewports: readonly Viewport[],
 	): Promise<RenderResult>;
 	close(): Promise<void>;

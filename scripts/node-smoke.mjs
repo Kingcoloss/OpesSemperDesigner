@@ -117,4 +117,34 @@ assert.deepEqual(
 	JSON.parse(shot.stdout.toString()).captures.map((c) => c.width),
 	[390, 768, 1280, 1440],
 );
+// ADR-0007: --url against a local server on Node (the server and the CLI both run on Node here).
+const { createServer } = await import("node:http");
+const devServer = createServer((_request, response) => {
+	response.writeHead(200, { "content-type": "text/html" });
+	response.end(
+		"<!doctype html><p id=x></p><script>x.textContent='ok'</script>",
+	);
+});
+await new Promise((done) => devServer.listen(0, "127.0.0.1", done));
+const { port } = devServer.address();
+const { spawn } = await import("node:child_process");
+const urlRun = await new Promise((done) => {
+	const child = spawn("node", [
+		visual,
+		"--url",
+		`http://127.0.0.1:${port}/`,
+		"--format",
+		"json",
+		"--out",
+		".opessemper/node-smoke",
+	]);
+	let out = "";
+	child.stdout.on("data", (chunk) => {
+		out += chunk;
+	});
+	child.on("close", (status) => done({ status, out }));
+});
+devServer.close();
+assert.equal(urlRun.status, 0, urlRun.out);
+assert.equal(JSON.parse(urlRun.out).mode, "url");
 console.log("node smoke: ok");

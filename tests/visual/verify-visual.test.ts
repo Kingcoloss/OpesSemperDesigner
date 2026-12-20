@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { ModelResult } from "../../src/application/ports/model-provider.ts";
-import { verifyVisual } from "../../src/application/use-cases/verify-visual.ts";
+import {
+	verifyVisual,
+	verifyVisualUrl,
+} from "../../src/application/use-cases/verify-visual.ts";
 import { PREVIEW_CSP_HEADER } from "../../src/domain/generated-ui/preview-policy.ts";
 import { fakeLauncher } from "./fakes.ts";
 
@@ -22,7 +25,7 @@ describe("verifyVisual", () => {
 		]);
 		expect(report.pass).toBe(true);
 		expect(report.browser).toBe("fake-browser 1");
-		expect(report.sanitizer).toBe("fake-sanitizer@1");
+		expect(report.mode === "html" && report.sanitizer).toBe("fake-sanitizer@1");
 		expect(launcher.log.closed).toBe(1);
 	});
 
@@ -36,9 +39,11 @@ describe("verifyVisual", () => {
 		expect(seen?.document).not.toContain("<script>");
 		expect(seen?.document).toContain('http-equiv="Content-Security-Policy"');
 		expect(seen?.csp).toBe(PREVIEW_CSP_HEADER);
-		expect(report.verification === "complete" && report.removed).toEqual([
-			{ kind: "element", name: "script" },
-		]);
+		expect(
+			report.verification === "complete" &&
+				report.mode === "html" &&
+				report.removed,
+		).toEqual([{ kind: "element", name: "script" }]);
 	});
 
 	test("sideways scroll at a width is a failing FLR-11 finding", async () => {
@@ -53,6 +58,33 @@ describe("verifyVisual", () => {
 			report.verification === "complete" &&
 				report.findings.map((f) => f.ruleId),
 		).toEqual(["FLR-11"]);
+	});
+
+	test("URL mode reports the URL, never a sanitizer, and closes the browser", async () => {
+		const launcher = fakeLauncher({
+			contentWidth: (v) => (v.width === 390 ? 500 : v.width),
+		});
+		const report = await verifyVisualUrl(
+			{ href: "http://localhost:5173/", origin: "http://localhost:5173" },
+			launcher,
+		);
+		expect(report).toMatchObject({
+			verification: "complete",
+			mode: "url",
+			url: "http://localhost:5173/",
+			pass: false,
+		});
+		expect("sanitizer" in report).toBe(false);
+		expect(launcher.log.closed).toBe(1);
+		const down = await verifyVisualUrl(
+			{ href: "http://localhost:1/", origin: "http://localhost:1" },
+			fakeLauncher({ renderThrows: "net::ERR_CONNECTION_REFUSED" }),
+		);
+		expect(down).toEqual({
+			verification: "incomplete",
+			reason: "Rendering failed: net::ERR_CONNECTION_REFUSED",
+			pass: false,
+		});
 	});
 
 	describe("never a pass without a screenshot at every width", () => {
