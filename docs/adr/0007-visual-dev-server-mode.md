@@ -1,6 +1,6 @@
 # ADR-0007: Visual check of a running local dev server
 
-- Status: Proposed (owner chose this second M4 PR on 2026-12-20; ADR awaits confirmation on the PR)
+- Status: Accepted (owner chose this second M4 PR and confirmed the ADR on 2026-12-20, on decision cards in the project chat)
 - Date: 2026-12-20
 - Refs: project instructions B1.6, B5.4, A4.21, A4.26 (SSRF rules), A4.22; ADR-0005, ADR-0006; OWASP Top 10 for
   LLM Applications 2025 LLM05, LLM06; OWASP API Security Top 10 2023 API7 (SSRF); milestone M4
