@@ -41,6 +41,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - `BrowserLauncher` and `VisualBrowser` ports, `verifyVisual` use case, Playwright adapter that runs DOMPurify inside the rendering browser; JSON report schema `schemas/visual-report.v1.schema.json`; user guide `docs/visual.md`.
 - Browser tests in CI (closes gap G11): the 45 XSS vectors in real Chromium with scripts on, four ways (unprotected control, CSP only, sanitizer only, full gate).
 - Dependency: `playwright-core` 1.66.1 (runtime, external to the bundle; no browser download).
+- `opessemper-visual --url`: screenshots of a running dev server on `localhost`, `127.0.0.1` or `[::1]` with scripts on; the browser can reach only that origin (dead proxy with a single bypass), everything else is refused and listed; `verifyVisualUrl` and `parseLocalUrl`; report field `mode` (`html` or `url`) (ADR-0007).
 - GRC checkpoint report for M4 in `docs/grc/reports/`.
 
 ### Changed

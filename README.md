@@ -53,7 +53,8 @@ it in a preview document with a deny-by-default Content Security Policy ([ADR-00
 
 `opessemper-visual page.html` renders such a page in headless Chrome (sanitized, scripts and network off) and writes
 full-page screenshots at 390, 768, 1280 and 1440 px. Without a usable browser it reports "visual verification
-incomplete" and exits 2, never a pass. See [docs/visual.md](docs/visual.md) ([ADR-0006](docs/adr/0006-visual-verification.md)).
+incomplete" and exits 2, never a pass. For a framework app, `opessemper-visual --url http://localhost:5173/` renders your running dev
+server with scripts on and lets the browser reach only that origin ([ADR-0007](docs/adr/0007-visual-dev-server-mode.md)). See [docs/visual.md](docs/visual.md) ([ADR-0006](docs/adr/0006-visual-verification.md)).
 
 ## Docs
 

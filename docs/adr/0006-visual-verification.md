@@ -71,8 +71,8 @@ renderer's own HTML parser, which removes the parser-differential class of mutat
 ## Not decided here
 
 Rendering a project's own running build (for example a Vite or Next.js dev server on localhost) needs scripts on and a
-loopback-only network rule, which is a different security model from this sanitized preview. The owner decides on the
-M4 thread whether it is a second M4 PR with its own ADR or a later milestone.
+loopback-only network rule, which is a different security model from this sanitized preview. The owner chose a
+second M4 PR: see [ADR-0007](0007-visual-dev-server-mode.md).
 
 ## Consequences
 

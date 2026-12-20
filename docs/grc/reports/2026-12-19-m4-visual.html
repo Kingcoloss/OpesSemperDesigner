@@ -252,8 +252,8 @@
       <li><strong>วันที่</strong> <time datetime="2026-12-19">19 ธ.ค. 2026</time></li>
       <li><strong>ผู้รับผิดชอบ</strong> OpesSemper Founder</li>
       <li><strong>จัดทำโดย</strong> Claude</li>
-      <li><strong>สถานะ</strong> <span class="chip st-progress"><i aria-hidden="true">…</i>ร่าง รอเจ้าของตรวจ</span></li>
-      <li><strong>หลักฐาน</strong> <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI ผ่าน</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519610163">CodeQL ผ่าน</a></li>
+      <li><strong>สถานะ</strong> <span class="chip st-verified"><i aria-hidden="true">✓</i>เจ้าของอนุมัติแล้ว (20 ธ.ค. 2026)</span></li>
+      <li><strong>หลักฐาน</strong> <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a> + <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/7">PR #7</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI ผ่าน</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519610163">CodeQL ผ่าน</a></li>
     </ul>
     <p class="notice">รายงานนี้เป็นการประเมินตนเองทางวิศวกรรม ไม่ใช่คำแนะนำทางกฎหมาย ยังไม่มีใบรับรองหรือการรับรองใดๆ เราใช้คำว่า “mapped to” หรือ “self-assessed against” เท่านั้น ข้อที่ติดป้าย <b>กฎหมาย</b> ต้องให้ทนายตรวจก่อนนำไปใช้ภายนอก</p>
   </div>
@@ -265,7 +265,7 @@
   <h2 id="h-glance">1. สรุปใน 30 วินาที</h2>
   <div class="glance">
     <div>
-      <p class="plain">M4 ส่งมอบคำสั่ง <code>opessemper-visual</code> ที่เปิดหน้า HTML ที่ AI สร้างใน Chrome แบบ headless แล้วถ่าย <b>screenshot เต็มหน้าที่ 390, 768, 1280 และ 1440 px</b> ให้ agent หรือคนดูก่อนบอกว่างานเสร็จ หน้าเว็บต้องผ่านประตูกรองของ M3 เสมอ และตอนนี้ตัวกรอง (DOMPurify) <b>รันอยู่ในเบราว์เซอร์ตัวเดียวกับที่ใช้ render</b> ตอนถ่ายภาพ script ปิดและออก network ไม่ได้ ถ้าเปิดเบราว์เซอร์ไม่ได้ ผลคือ <b>“VISUAL VERIFICATION INCOMPLETE”</b> (exit 2) ไม่ใช่ผ่าน การทดสอบ XSS 45 แบบในเบราว์เซอร์จริง <b>ย้ายเข้า CI แล้ว</b> จึง<b>ปิด gap G11</b> ข้อที่ต้องบอกตรงๆ: ภาพผ่านไม่ได้แปลว่าดีไซน์ดี เครื่องวัดได้แค่ “หน้าเลื่อนออกด้านข้าง” (FLR-11) ส่วนที่เหลือต้องมีคนหรือ reviewer ของ M5 ดูภาพ และยังไม่ได้ลองบน macOS หรือ Windows</p>
+      <p class="plain">M4 ส่งมอบคำสั่ง <code>opessemper-visual</code> ที่เปิดหน้า HTML ที่ AI สร้างใน Chrome แบบ headless แล้วถ่าย <b>screenshot เต็มหน้าที่ 390, 768, 1280 และ 1440 px</b> ให้ agent หรือคนดูก่อนบอกว่างานเสร็จ มี 2 โหมด: <b>ไฟล์ HTML</b> ที่ AI สร้างต้องผ่านประตูกรองของ M3 เสมอ และ (PR #7) <b>dev server บนเครื่องผู้ใช้</b> (<code>--url http://localhost:…</code>) สำหรับแอป React หรือ Vite ที่ต้องเปิด script ซึ่งเบราว์เซอร์เข้าถึงได้แค่ origin นั้น ในโหมดไฟล์ และตอนนี้ตัวกรอง (DOMPurify) <b>รันอยู่ในเบราว์เซอร์ตัวเดียวกับที่ใช้ render</b> ตอนถ่ายภาพ script ปิดและออก network ไม่ได้ ถ้าเปิดเบราว์เซอร์ไม่ได้ ผลคือ <b>“VISUAL VERIFICATION INCOMPLETE”</b> (exit 2) ไม่ใช่ผ่าน การทดสอบ XSS 45 แบบในเบราว์เซอร์จริง <b>ย้ายเข้า CI แล้ว</b> จึง<b>ปิด gap G11</b> ข้อที่ต้องบอกตรงๆ: ภาพผ่านไม่ได้แปลว่าดีไซน์ดี เครื่องวัดได้แค่ “หน้าเลื่อนออกด้านข้าง” (FLR-11) ส่วนที่เหลือต้องมีคนหรือ reviewer ของ M5 ดูภาพ และยังไม่ได้ลองบน macOS หรือ Windows</p>
       <h3>สถานะ control ทั้ง 18 ข้อ</h3>
       <div class="seg" role="img" aria-label="Control 18 ข้อ: ตรวจยืนยันแล้ว 10, ทำแล้ว 4, กำลังทำ 1, ยังไม่เริ่ม 2, gap 1">
         <span class="st-verified" style="flex:10">10</span>
@@ -282,24 +282,21 @@
         <li><span class="sw st-gap"></span>✕ Gap (ควรมีแล้วแต่ยังไม่มี)</li>
       </ul>
       <p class="small muted">เทียบ M3: เพิ่ม C18 ตรวจหน้าจอจริง 4 ขนาด (ยืนยันใน CI) · C9 ตรวจ output ของ model ตอนนี้มีผลจากเบราว์เซอร์จริงใน CI แล้ว · gap ที่เหลือคือ C10 ชุด eval (M7) เหมือนเดิม</p>
-      <h3>ความเสี่ยง 16 ข้อ แยกตามระดับ (ก่อนแก้)</h3>
+      <h3>ความเสี่ยง 17 ข้อ แยกตามระดับ (ก่อนแก้)</h3>
       <ul class="riskcount">
         <li class="b0"><b>1</b>P0 ร้ายแรงมาก</li>
         <li class="b1"><b>5</b>P1 สูง</li>
-        <li class="b2"><b>9</b>P2 ปานกลาง</li>
+        <li class="b2"><b>10</b>P2 ปานกลาง</li>
         <li class="b3"><b>1</b>P3 ต่ำ</li>
       </ul>
-      <p class="small muted">ใหม่ 1 ข้อ: R16 หน้าเว็บอันตรายโจมตีตัวเบราว์เซอร์ที่ใช้ถ่ายภาพ · R6 (มั่นใจผิดๆ) ลดจาก P2 เหลือ P3 หลังแก้ เพราะไม่มีเบราว์เซอร์ = ตรวจไม่ครบ ไม่ใช่ผ่าน</p>
+      <p class="small muted">ใหม่ 2 ข้อ: R16 หน้าเว็บอันตรายโจมตีตัวเบราว์เซอร์ที่ใช้ถ่ายภาพ, R17 script ของ dev server เข้าถึงที่อื่น (SSRF) · R6 (มั่นใจผิดๆ) ลดจาก P2 เหลือ P3 หลังแก้ เพราะไม่มีเบราว์เซอร์ = ตรวจไม่ครบ ไม่ใช่ผ่าน</p>
     </div>
     <aside class="asks" aria-labelledby="h-asks">
       <h3 id="h-asks">สิ่งที่ต้องให้คุณทำหรือตัดสินใจ</h3>
       <ol>
-        <li><b>รีวิวและ merge PR #6</b> ด้วยสิทธิ์ admin เหมือนรอบก่อน</li>
-        <li><b>ยืนยัน ADR-0006</b>: ใช้ <code>playwright-core</code> 1.66.1 เป็น runtime dependency ใหม่ (0 dependency, ไม่ดาวน์โหลดเบราว์เซอร์), รัน DOMPurify ในเบราว์เซอร์แทน jsdom และเปลี่ยน <code>prepareGeneratedUi</code> เป็น async</li>
-        <li><b>ตอบการ์ดในเธรด M4</b>: จะให้ถ่ายภาพ dev server ที่รันบน localhost (React, Vite ที่ต้องเปิด script) เป็น PR ที่สองของ M4 หรือเลื่อนไปทีหลัง</li>
         <li><b>ไม่บังคับ:</b> ลองรัน <code>opessemper-visual</code> บน Mac ของคุณหนึ่งครั้ง เพราะผมทดสอบได้แค่ Linux (gap G12)</li>
       </ol>
-      <p class="small muted">ที่คุณตัดสินใจแล้ว (19 ธ.ค. 2026): ยืนยัน ADR-0004 และ ADR-0005 และสั่ง merge PR #5 (M3)</p>
+      <p class="small muted">ที่คุณตัดสินใจแล้ว: เลือกให้ทำโหมด dev server เป็น PR ที่สองของ M4 · ยืนยัน ADR-0006 และ ADR-0007 (ตอนนี้ Accepted) และสั่ง merge PR #6 ตามด้วย PR #7 ด้วยสิทธิ์ admin (ทั้งหมด 20 ธ.ค. 2026)</p>
     </aside>
   </div>
 </section>
@@ -349,14 +346,15 @@
       <p class="note-pad">ตัวเลข 45/45 คือจำนวนเวกเตอร์ XSS ที่แต่ละชั้นหยุดได้<b>ด้วยตัวเอง</b>ในเบราว์เซอร์ที่เปิด script (กรณีแย่สุด) · ชั้น 3 และ network ยืนยันด้วย test แยก: script ในเอกสารดิบไม่รันแม้ไม่มีตัวกรองและ CSP; CSS <code>@import</code>, font และรูปจากภายนอกถูกบล็อกและรายงาน</p>
     </div>
     <div>
-      <h3>Test 377 ข้อ (M3 มี 338)</h3>
+      <h3>Test 388 ข้อ (M3 มี 338)</h3>
       <div class="bar"><span>Use case (เบราว์เซอร์จำลอง)</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="n">10</span></div>
       <div class="bar"><span>CLI + schema</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="n">9</span></div>
       <div class="bar"><span>Architecture (ไฟล์ใหม่)</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="n">+7</span></div>
       <div class="bar"><span>Chrome จริง: หน้าจอ</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="n">6</span></div>
       <div class="bar"><span>Chrome จริง: XSS 45 × 4</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="n">5</span></div>
       <div class="bar"><span>กฎ FLR-11</span><span class="track"><span class="fill" style="width:20%"></span></span><span class="n">2</span></div>
-      <p class="small muted">ใหม่ 39 ข้อ อีก 338 ข้อเป็นของ M0 ถึง M3 ผ่านทั้งหมด · test ที่ใช้ Chrome จริงไม่เคยถูก skip: ถ้าไม่มีเบราว์เซอร์ test จะล้ม</p>
+      <div class="bar"><span>โหมด dev server (PR #7)</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="n">11</span></div>
+      <p class="small muted">ใหม่ 50 ข้อ (PR #6: 39, PR #7: 11) อีก 338 ข้อเป็นของ M0 ถึง M3 ผ่านทั้งหมด · test ที่ใช้ Chrome จริงไม่เคยถูก skip: ถ้าไม่มีเบราว์เซอร์ test จะล้ม</p>
     </div>
   </div>
   <details>
@@ -372,14 +370,15 @@
           <tr><th scope="row"><code>src/infrastructure/cli/visual-*.ts</code></th><td>คำสั่ง <code>opessemper-visual</code>: ตรวจ path ให้อยู่ในโฟลเดอร์ปัจจุบัน, ตั้งชื่อไฟล์อย่างปลอดภัย</td></tr>
           <tr><th scope="row"><code>schemas/visual-report.v1.schema.json</code></th><td>JSON Schema 2020-12 ของรายงาน <code>additionalProperties: false</code> มีขีดจำกัดจำนวน</td></tr>
           <tr><th scope="row"><code>tests/browser/</code>, <code>tests/visual/</code>, <code>tests/fixtures/visual/</code></th><td>test ใน Chrome จริง (หน้าจอ, network, JS, XSS 45 × 4), test ด้วยเบราว์เซอร์จำลอง, fixture app และ fixture ที่ตั้งใจให้ผิด</td></tr>
-          <tr><th scope="row"><code>docs/visual.md</code>, ADR-0006</th><td>คู่มือ (exit code, เลือกเบราว์เซอร์, ข้อจำกัด) และเหตุผลการออกแบบพร้อมเกณฑ์ที่เขียนก่อนเขียนโค้ด</td></tr>
+          <tr><th scope="row"><code>src/domain/visual/local-url.ts</code>, <code>verifyVisualUrl</code> (PR #7)</th><td>ตรวจ URL ให้เป็น loopback เท่านั้น, render dev server แบบเปิด script, บล็อกทุก origin อื่นด้วย proxy ที่ไม่มีอยู่จริง</td></tr>
+          <tr><th scope="row"><code>docs/visual.md</code>, ADR-0006, ADR-0007</th><td>คู่มือ (exit code, เลือกเบราว์เซอร์, ข้อจำกัด) และเหตุผลการออกแบบพร้อมเกณฑ์ที่เขียนก่อนเขียนโค้ด</td></tr>
         </tbody>
       </table>
       <table>
         <thead><tr><th scope="col">การตรวจหน้าจอมองไม่เห็น</th><th scope="col">ใครดูแทน</th></tr></thead>
         <tbody>
           <tr><th scope="row">ข้อความซ้อนกัน ถูกตัด หรือ hierarchy ไม่ดี</th><td>คนดูภาพ หรือ reviewer อิสระที่ M5</td></tr>
-          <tr><th scope="row">หน้าที่ต้องใช้ JavaScript (React, Vue, Tailwind CDN)</th><td>render แบบไม่มี JS · โหมด localhost รอการตัดสินใจของเจ้าของ</td></tr>
+          <tr><th scope="row">หน้าที่ต้องใช้ JavaScript (React, Vue, Tailwind CDN)</th><td>โหมดไฟล์ render แบบไม่มี JS · ใช้ <code>--url</code> กับ dev server แทน (PR #7)</td></tr>
           <tr><th scope="row">รูป, font, stylesheet จากภายนอก</th><td>ไม่โหลด และรายงานว่าไม่ได้โหลด agent ต้องบอกผู้ใช้</td></tr>
           <tr><th scope="row">Focus ถูก sticky bar บัง (FLR-06), contrast บนรูป</th><td>ยังไม่มีกฎอัตโนมัติ ดูจากภาพหรือ M5</td></tr>
           <tr><th scope="row">ความต่างของ font ระหว่างเครื่อง</th><td>ภาพเป็นหลักฐานให้รีวิว ไม่ใช่ baseline แบบ pixel</td></tr>
@@ -434,6 +433,24 @@
     <div class="arrow"><span class="line" aria-hidden="true">✕</span>สิ่งที่ถูกบล็อก<br>ถูกรายงาน ไม่เงียบ</div>
     <div class="zone"><h3>รายงานให้ agent บอกผู้ใช้</h3><p class="small muted">รายการที่ตัวกรองตัด (ไม่ซ้ำ, สูงสุด 100) และสิ่งที่ preview ไม่โหลด (สูงสุด 20) เช่นรูปและ font จากภายนอก</p></div>
   </figure>
+  <h3 class="flow-label">C · โหมด dev server (PR #7)</h3>
+  <figure class="flow" aria-label="แผนภาพ: dev server บนเครื่องผู้ใช้ถูก render แบบเปิด script และเบราว์เซอร์ออกได้เฉพาะ origin นั้น">
+    <div class="zone ext">
+      <h3>Dev server ของผู้ใช้</h3>
+      <ul>
+        <li>โค้ดของโปรเจกต์ (อาจเขียนโดย AI)</li>
+        <li>localhost, 127.0.0.1, [::1] เท่านั้น</li>
+      </ul>
+    </div>
+    <div class="arrow"><span class="line" aria-hidden="true">⟶</span>เปิด script<br>proxy ปลอม + bypass แค่ host:port นั้น</div>
+    <div class="zone">
+      <h3>PNG 4 ขนาด + รายการที่ถูกบล็อก</h3>
+      <ul>
+        <li>internet, พอร์ตอื่นในเครื่อง, redirect ออกนอก origin = ล้ม</li>
+        <li>server ไม่รัน = ตรวจไม่ครบ</li>
+      </ul>
+    </div>
+  </figure>
   <p class="small muted">ไม่มี telemetry, log หรือ storage ที่โปรเจกต์โฮสต์ (ไม่เปลี่ยนจาก M0) · ภาพเก็บในเครื่องผู้ใช้เท่านั้น</p>
   <div class="verdicts">
     <div class="verdict">
@@ -478,11 +495,11 @@
       <p class="q">ทดสอบอะไร ผลเป็นอย่างไร</p>
       <div class="seg" role="img" aria-label="Measure 7 ข้อ: ตรวจยืนยัน 5, ทำแล้ว 1, gap 1"><span class="st-verified" style="flex:5"></span><span class="st-implemented" style="flex:1"></span><span class="st-gap" style="flex:1"></span></div>
       <ul>
-        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C4 lint, format, type check, test 377 ข้อ, Node smoke test ที่รันคำสั่งถ่ายภาพจริง, CodeQL</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C4 lint, format, type check, test 388 ข้อ, Node smoke test ที่รันคำสั่งถ่ายภาพจริงทั้งสองโหมด, CodeQL</span></li>
         <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C6 สแกนหา secret และ config จาก env เท่านั้น (<code>OPESSEMPER_BROWSER</code>)</span></li>
         <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C16 ตัวตรวจ design contract (ไม่เปลี่ยน)</span></li>
         <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C17 scanner หา tell ในโค้ด (ไม่เปลี่ยน)</span></li>
-        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C18 ตรวจหน้าจอจริง: ภาพ 4 ขนาดของ fixture app ใน CI, ไม่มีเบราว์เซอร์ = incomplete (Bun และ Node), FLR-11 · ใหม่</span></li>
+        <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยัน</span><span>C18 ตรวจหน้าจอจริง: ภาพ 4 ขนาดของ fixture app และของ dev server จำลองใน CI, ไม่มีเบราว์เซอร์หรือ server ไม่รัน = incomplete (Bun และ Node), FLR-11 · ใหม่</span></li>
         <li><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span><span>C8 contract ของ provider: fail closed เมื่อคำตอบผิดรูป</span></li>
         <li><span class="chip st-gap"><i aria-hidden="true">✕</i>Gap</span><span>C10 ชุด eval (anti-slop, unsafe output, a11y, prompt injection, recall ของ scanner) · M7</span></li>
       </ul>
@@ -507,7 +524,7 @@
         <tbody>
           <tr><th scope="row">C1 Lifecycle และแผนงาน</th><td>GOVERN 1.4</td><td>Cl. 6.1, 8.1</td><td>A.8.25</td><td>CC8.1</td><td>-</td><td>ADR-0006, milestones.md</td></tr>
           <tr><th scope="row">C2 แยกส่วนหลัง port</th><td>MAP 4.1</td><td>Annex A.6</td><td>A.8.27</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI</a>, ADR-0001</td></tr>
-          <tr><th scope="row">C3 Change management</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a></td></tr>
+          <tr><th scope="row">C3 Change management</th><td>GOVERN 1.5</td><td>Cl. 6.3, 7.5</td><td>A.8.32</td><td>CC8.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/7">PR #7</a></td></tr>
           <tr><th scope="row">C4 Quality gates</th><td>MEASURE 1.1</td><td>Cl. 9.1</td><td>A.8.29</td><td>CC7.1</td><td>-</td><td><a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI</a>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519610163">CodeQL</a></td></tr>
           <tr><th scope="row">C5 Supply chain</th><td>GOVERN 6.1, MAP 4.1</td><td>Annex A.10</td><td>A.5.21, A.8.8</td><td>CC9.2, CC7.1</td><td>-</td><td>bun.lock; <code>bun audit</code>; <code>--external playwright-core</code></td></tr>
           <tr><th scope="row">C6 Secret scan, env config</th><td>MEASURE 2.7</td><td>Annex A.6</td><td>A.8.4, A.8.12</td><td>CC6.1</td><td>-</td><td>CI secret-scan</td></tr>
@@ -522,7 +539,7 @@
           <tr><th scope="row">C15 ที่มาและสิทธิ์ของเนื้อหา</th><td>GOVERN 6.1</td><td>Annex A.10</td><td>A.5.32</td><td>-</td><td>ลิขสิทธิ์ (ต้องให้ทนายตรวจ)</td><td>sources.md, <code>tests/fixtures/visual/</code></td></tr>
           <tr><th scope="row">C16 ตัวตรวจ design contract</th><td>MEASURE 2.5</td><td>Annex A.6</td><td>A.8.29</td><td>-</td><td>WCAG 2.2 AA contrast</td><td><code>tests/integration/</code></td></tr>
           <tr><th scope="row">C17 Scanner หา tell ในโค้ด</th><td>MEASURE 2.5</td><td>Annex A.6</td><td>A.8.29</td><td>-</td><td>WCAG 2.2: 2.4.7, 2.1.1, 4.1.2, 2.5.8, 4.1.3; ASVS 5.0.0 15.2.2, 1.3.12</td><td><code>tests/scanner/</code></td></tr>
-          <tr><th scope="row">C18 ตรวจหน้าจอจริง 4 ขนาด · ใหม่</th><td>MEASURE 2.5, 2.7</td><td>Annex A.6</td><td>A.8.29</td><td>CC7.1</td><td>WCAG 2.2 1.4.10 Reflow (AA, ส่วนที่วัดได้); ASVS 5.0.0 3.4.3, 5.3.2, 15.2.2; OWASP LLM06, LLM10</td><td><code>tests/browser/</code>, <code>tests/visual/</code>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI</a></td></tr>
+          <tr><th scope="row">C18 ตรวจหน้าจอจริง 4 ขนาด · ใหม่</th><td>MEASURE 2.5, 2.7</td><td>Annex A.6</td><td>A.8.29</td><td>CC7.1</td><td>WCAG 2.2 1.4.10 Reflow (AA, ส่วนที่วัดได้); ASVS 5.0.0 3.4.3, 5.3.2, 15.2.2; OWASP LLM06, LLM10; API7:2023 SSRF</td><td><code>tests/browser/</code>, <code>tests/visual/</code>, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -548,10 +565,10 @@
 
 <section aria-labelledby="h-risk">
   <h2 id="h-risk">5. แผนที่ความเสี่ยง <span class="muted small">(NIST: Manage)</span></h2>
-  <p class="plain">ยิ่งอยู่ <b>มุมขวาบน</b> ยิ่งอันตราย (เกิดง่ายและเสียหายมาก) คะแนน = โอกาสเกิด × ผลกระทบ ตำแหน่งในแผนที่คือระดับ<b>ก่อนแก้</b> รายการข้างแผนที่บอกว่าแต่ละข้อลดลงเหลือระดับไหนหลังแก้ ข้อใหม่ใน M4 คือ R16 และ R2 กับ R6 เปลี่ยนเพราะมี renderer จริงแล้ว</p>
+  <p class="plain">ยิ่งอยู่ <b>มุมขวาบน</b> ยิ่งอันตราย (เกิดง่ายและเสียหายมาก) คะแนน = โอกาสเกิด × ผลกระทบ ตำแหน่งในแผนที่คือระดับ<b>ก่อนแก้</b> รายการข้างแผนที่บอกว่าแต่ละข้อลดลงเหลือระดับไหนหลังแก้ ข้อใหม่ใน M4 คือ R16 และ R17 และ R2 กับ R6 เปลี่ยนเพราะมี renderer จริงแล้ว</p>
   <div class="heat-wrap">
     <figure style="margin:0">
-      <div class="heat" role="img" aria-label="Heat map ความเสี่ยง 5 คูณ 5: R2 โอกาส 4 ผลกระทบ 4 ระดับ P0; R1 และ R6 โอกาส 3 ผลกระทบ 4 ระดับ P1; R3 และ R4 โอกาส 2 ผลกระทบ 5 ระดับ P1; R9 โอกาส 4 ผลกระทบ 3 ระดับ P1; R5 และ R15 โอกาส 4 ผลกระทบ 2 ระดับ P2; R7 R11 และ R13 โอกาส 2 ผลกระทบ 4 ระดับ P2; R8 และ R14 โอกาส 3 ผลกระทบ 3 ระดับ P2; R10 โอกาส 3 ผลกระทบ 2 ระดับ P2; R16 โอกาส 1 ผลกระทบ 5 ระดับ P2; R12 โอกาส 1 ผลกระทบ 3 ระดับ P3">
+      <div class="heat" role="img" aria-label="Heat map ความเสี่ยง 5 คูณ 5: R2 โอกาส 4 ผลกระทบ 4 ระดับ P0; R1 และ R6 โอกาส 3 ผลกระทบ 4 ระดับ P1; R3 และ R4 โอกาส 2 ผลกระทบ 5 ระดับ P1; R9 โอกาส 4 ผลกระทบ 3 ระดับ P1; R5 และ R15 โอกาส 4 ผลกระทบ 2 ระดับ P2; R7 R11 และ R13 โอกาส 2 ผลกระทบ 4 ระดับ P2; R8 และ R14 โอกาส 3 ผลกระทบ 3 ระดับ P2; R10 โอกาส 3 ผลกระทบ 2 ระดับ P2; R17 โอกาส 2 ผลกระทบ 4 ระดับ P2; R16 โอกาส 1 ผลกระทบ 5 ระดับ P2; R12 โอกาส 1 ผลกระทบ 3 ระดับ P3">
         <div class="ax">5</div>
         <div class="cell b2"><span class="b">P2</span></div><div class="cell b1"><span class="b">P1</span></div><div class="cell b0"><span class="b">P0</span></div><div class="cell b0"><span class="b">P0</span></div><div class="cell b0"><span class="b">P0</span></div>
         <div class="ax">4</div>
@@ -559,7 +576,7 @@
         <div class="ax">3</div>
         <div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="rid">R10</span><span class="b">P2</span></div><div class="cell b2"><span class="rid">R8</span><span class="rid">R14</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R1</span><span class="rid">R6</span><span class="b">P1</span></div><div class="cell b0"><span class="b">P0</span></div>
         <div class="ax">2</div>
-        <div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="b">P2</span></div><div class="cell b2"><span class="rid">R7</span><span class="rid">R11</span><span class="rid">R13</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R3</span><span class="rid">R4</span><span class="b">P1</span></div>
+        <div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="b">P2</span></div><div class="cell b2"><span class="rid">R7</span><span class="rid">R11</span><span class="rid">R13</span><span class="rid">R17</span><span class="b">P2</span></div><div class="cell b1"><span class="rid">R3</span><span class="rid">R4</span><span class="b">P1</span></div>
         <div class="ax">1</div>
         <div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b3"><span class="rid">R12</span><span class="b">P3</span></div><div class="cell b3"><span class="b">P3</span></div><div class="cell b2"><span class="rid">R16</span><span class="b">P2</span></div>
         <div></div><div class="ax">1</div><div class="ax">2</div><div class="ax">3</div><div class="ax">4</div><div class="ax">5</div>
@@ -574,6 +591,7 @@
       <li><span class="rid">R3</span><div><p><b>Dependency หรือ GitHub Action ถูกแทรกโค้ดร้าย</b></p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> pin ตรงเวอร์ชัน, lockfile, audit, OSV · M4 เพิ่ม <code>playwright-core</code> 1.66.1 (Microsoft, 0 dependency, 14 MB) ใน runtime: เป็นโค้ดที่สั่งงานเบราว์เซอร์ ผลกระทบถ้าถูกแทรกจึงสูง · SBOM ที่ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R4</span><div><p><b>API key หลุด</b> เข้า repo, log หรือ prompt</p><p class="shift"><span class="pband b1">P1</span> → <span class="pband b2">P2</span> env เท่านั้น + gitleaks; ASVS L2 ที่ M6 · M4 ไม่มี key ใหม่</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R16</span><div><p><b>หน้าเว็บอันตรายโจมตีตัวเบราว์เซอร์</b>ที่ใช้ถ่ายภาพ (ช่องโหว่ของ Chrome เอง) · ใหม่</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> markup ถูกกรองก่อน, ปิด JS, CSP <code>sandbox</code>, ไม่มี network, เปิดแบบ headless ชั่วคราวแล้วปิด · ที่เหลือ: ความเร็วในการอัปเดต Chrome ขึ้นกับเครื่องผู้ใช้</p><p class="shift"><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยันใน CI</span></p></div></li>
+      <li><span class="rid">R17</span><div><p><b>Script ของ dev server ส่งข้อมูลออก หรือเข้าถึงบริการอื่นในเครื่อง</b> (SSRF) เมื่อถ่ายภาพแบบเปิด script · ใหม่ (PR #7)</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> รับเฉพาะ URL loopback; เบราว์เซอร์ส่งทุก request ไป proxy ที่ไม่มีอยู่จริง ยกเว้น host:port ของ dev server; test ยืนยันว่า server อื่นในเครื่องได้รับ 0 request รวมถึงกรณี redirect · ระหว่างเขียน test พบว่าการดัก request อย่างเดียวปล่อย redirect หลุดได้ จึงย้ายการบล็อกไปไว้ที่ตัวเบราว์เซอร์ก่อน merge · ยังไม่ได้ทดสอบ [::1]</p><p class="shift"><span class="chip st-verified"><i aria-hidden="true">✓</i>ยืนยันใน CI</span></p></div></li>
       <li><span class="rid">R14</span><div><p><b>Scanner พลาดหรือเตือนผิด</b> จนคนเลิกเชื่อ</p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> ไม่เปลี่ยน · FLR-11 ของ M4 วัดจากขนาดที่เบราว์เซอร์วัดได้ ไม่ใช่การเดา · recall ในโปรเจกต์จริงรอ M7</p><p class="shift"><span class="chip st-progress"><i aria-hidden="true">…</i>กำลังทำ</span></p></div></li>
       <li><span class="rid">R15</span><div><p><b>ใช้ ignore comment ปิดเสียงเตือน</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> ไม่เปลี่ยน · การตรวจหน้าจอไม่มี ignore</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
       <li><span class="rid">R8</span><div><p><b>ผู้ใช้ไม่รู้ว่าข้อมูลไปที่ผู้ให้บริการ AI</b></p><p class="shift"><span class="pband b2">P2</span> → <span class="pband b3">P3</span> README + <code>docs/ai-literacy.md</code> ข้อ 1 · screenshot อยู่ในเครื่อง ไม่ส่งออก</p><p class="shift"><span class="chip st-implemented"><i aria-hidden="true">●</i>ทำแล้ว</span></p></div></li>
@@ -589,9 +607,10 @@
 
 <section aria-labelledby="h-measure">
   <h2 id="h-measure">6. ผลการตรวจรอบนี้ <span class="muted small">(NIST: Measure)</span></h2>
-  <p class="plain">ผ่าน <b>9 จาก 13</b> รายการ รอบนี้<b>ไม่มีการเรียก model เลย</b> จึงไม่มีคะแนน anti-slop, unsafe output, a11y regression หรือผล prompt injection ให้บันทึกตามกฎ A5.35</p>
+  <p class="plain">ผ่าน <b>10 จาก 14</b> รายการ รอบนี้<b>ไม่มีการเรียก model เลย</b> จึงไม่มีคะแนน anti-slop, unsafe output, a11y regression หรือผล prompt injection ให้บันทึกตามกฎ A5.35</p>
   <ul class="checks">
-    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Test ทั้งหมด 377 ผ่าน, 0 ล้มเหลว (338 เดิม + 39 ใหม่) ทั้งในเครื่องและใน CI</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Test ทั้งหมด 388 ผ่าน, 0 ล้มเหลว (338 เดิม + 50 ใหม่) ทั้งในเครื่องและใน CI</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>โหมด dev server (PR #7): script รันได้, ไฟล์จาก origin เดียวกันโหลดได้, CDN, API ภายนอก, พอร์ตอื่นในเครื่อง, pop-up และ redirect ถูกบล็อก (server อื่นได้รับ 0 request); URL ที่ไม่ใช่ loopback ถูกปฏิเสธก่อนเปิดเบราว์เซอร์</span></li>
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>เกณฑ์ออก M4 ครบ 2 ข้อ: fixture app ได้ภาพครบ 4 ขนาด (ตรวจขนาด PNG); ไม่มีเบราว์เซอร์ = “VISUAL VERIFICATION INCOMPLETE” exit 2 ทั้ง Bun และ Node</span></li>
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>G11: XSS 45 แบบ × 4 วิธีใน Chrome จริงใน CI, ตัวควบคุม 26/45, ทุกชั้น 0/45</span></li>
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Network: CSS <code>@import</code>, <code>@font-face</code>, รูปพื้นหลังและรูปจากภายนอกถูกบล็อกและรายงาน; ไม่มี request ออกนอกเครื่อง (proxy ของ sandbox ไม่รายงานการเชื่อมต่อที่ถูกปฏิเสธเลยระหว่าง test)</span></li>
@@ -599,7 +618,7 @@
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Path: <code>--out</code> นอกโฟลเดอร์ปัจจุบันถูกปฏิเสธ; ชื่อไฟล์แปลกๆ ไม่สามารถเปลี่ยน path ของภาพ; ไฟล์เกิน 256 KiB ไม่ถูกอ่านและไม่เปิดเบราว์เซอร์</span></li>
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>JSON ผ่าน <code>visual-report.v1.schema.json</code> ทั้งผลครบและไม่ครบ</span></li>
     <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>Lint, format, type check strict, build, Node smoke test, dependency audit 0 ช่องโหว่ จาก 175 package</span></li>
-    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>CI บน PR #6: check, secret-scan, OSV-Scanner และ CodeQL สำเร็จทั้งหมด</span></li>
+    <li><span class="chip st-verified"><i aria-hidden="true">✓</i>ผ่าน</span><span>CI บน PR #6: check, secret-scan, OSV-Scanner และ CodeQL สำเร็จทั้งหมด · PR #7: check, secret-scan และ OSV-Scanner สำเร็จ, CodeQL รันหลังเปลี่ยน base ของ PR #7 เป็น main (ผลอยู่ใน PR #7)</span></li>
     <li><span class="chip st-progress"><i aria-hidden="true">…</i>บางส่วน</span><span>หา Chrome บน macOS และ Windows: ใช้ path มาตรฐานของ Playwright แต่ทดสอบแค่ Linux · G12</span></li>
     <li><span class="chip st-gap"><i aria-hidden="true">✕</i>ยังไม่วัด</span><span>ทดสอบ prompt injection ผ่านข้อความในภาพ (M7)</span></li>
     <li><span class="chip st-gap"><i aria-hidden="true">✕</i>ยังไม่วัด</span><span>คะแนน anti-slop และ a11y ก่อน/หลังใช้ skill (M7) · SKILL.md เปลี่ยน 1 จุดในรอบนี้</span></li>
@@ -615,7 +634,7 @@
     <li><span class="m">M1 Skill core</span><span class="t">รวมแล้ว (PR #2)</span><span class="grc">รายงาน M1</span></li>
     <li><span class="m">M2 Design contract</span><span class="t">รวมแล้ว (PR #4)</span><span class="grc">รายงาน M2</span></li>
     <li><span class="m">M3 Scanner</span><span class="t">รวมแล้ว (PR #5)</span><span class="grc">รายงาน M3</span></li>
-    <li class="now"><span class="m">M4 Visual</span><span class="t">ตอนนี้ · รอรีวิว PR #6 · ปิด G11</span><span class="grc">รายงานฉบับนี้</span></li>
+    <li class="now"><span class="m">M4 Visual</span><span class="t">เสร็จ · merge PR #6 และ #7 · ปิด G11</span><span class="grc">รายงานฉบับนี้</span></li>
     <li><span class="m">M5 Critique</span><span class="t">รีวิวอิสระที่ดูภาพ, commands</span></li>
     <li><span class="m">M6 Providers</span><span class="t">adapter หลายเจ้า, shims</span></li>
     <li><span class="m">M7 Eval + release</span><span class="t">ชุด eval, SBOM</span><span class="gap">G4 eval set</span><span class="gap">G6 SBOM, provenance</span><span class="gap">G10 DTCG schema</span><span class="gap">G12 macOS, Windows</span></li>
@@ -636,8 +655,8 @@
           <tr><th scope="row">G8 Private vulnerability reporting</th><td>ISO 27001 A.5.24</td><td>เปิดแล้ว</td><td>ปิดแล้ว</td></tr>
           <tr><th scope="row">G9 เอกสาร AI literacy</th><td>EU AI Act Art. 4</td><td><code>docs/ai-literacy.md</code></td><td>ปิดแล้ว (PR #4)</td></tr>
           <tr><th scope="row">G10 DTCG export ยังไม่ได้ตรวจกับ schema ทางการ</th><td>W3C DTCG 2025.10; A4.27</td><td>ตรวจกับ JSON Schema ทางการใน CI · ต้องอนุญาต host designtokens.org</td><td>อย่างช้า M7</td></tr>
-          <tr><th scope="row">G11 ทดสอบ XSS ในเบราว์เซอร์จริงยังไม่อยู่ใน CI</th><td>NIST MEASURE 2.7; ASVS 5.0.0 3.4.3</td><td><code>tests/browser/xss-chromium.test.ts</code>: 45 แบบ × 4 วิธีใน CI</td><td>ปิดแล้ว (PR #6, รอ merge)</td></tr>
-          <tr><th scope="row">G12 การตรวจหน้าจอยังไม่ได้ลองบน macOS และ Windows · ใหม่</th><td>ISO 25010 compatibility; A3.17</td><td>รันบนเครื่องเจ้าของ (Mac) หนึ่งครั้ง และเพิ่ม CI matrix macOS/Windows ก่อน release</td><td>M7 (หรือเร็วกว่าถ้าเจ้าของลอง)</td></tr>
+          <tr><th scope="row">G11 ทดสอบ XSS ในเบราว์เซอร์จริงยังไม่อยู่ใน CI</th><td>NIST MEASURE 2.7; ASVS 5.0.0 3.4.3</td><td><code>tests/browser/xss-chromium.test.ts</code>: 45 แบบ × 4 วิธีใน CI</td><td>ปิดแล้ว (PR #6, merge แล้ว)</td></tr>
+          <tr><th scope="row">G12 การตรวจหน้าจอยังไม่ได้ลองบน macOS และ Windows · ใหม่</th><td>ISO 25010 compatibility; A3.17</td><td>รันบนเครื่องเจ้าของ (Mac) หนึ่งครั้ง และเพิ่ม CI matrix macOS/Windows ก่อน release · รวมการทดสอบ <code>[::1]</code> ของโหมด dev server</td><td>M7 (หรือเร็วกว่าถ้าเจ้าของลอง)</td></tr>
         </tbody>
       </table>
     </div>
@@ -663,11 +682,12 @@
 <section aria-labelledby="h-log">
   <h2 id="h-log">9. การเปลี่ยนแปลง เหตุการณ์ และการอนุมัติ</h2>
   <ul>
-    <li><b>เหตุการณ์ (incident):</b> ไม่มี ระหว่างทดลองครั้งแรก Chrome พยายามเชื่อมต่อล่วงหน้า (preconnect) ไปยัง host ของหน้า preview ผ่าน proxy แม้ request จริงถูกดักไว้แล้ว ไม่มีข้อมูลออก (host ไม่มีอยู่จริงและ proxy ปฏิเสธ) แก้ก่อนเขียนโค้ดจริงด้วยการปิด proxy และ DNS ของเบราว์เซอร์ หลังแก้ proxy ไม่รายงานการเชื่อมต่อใดๆ อีก บันทึกในความเสี่ยง R16</li>
+    <li><b>เหตุการณ์ (incident):</b> ไม่มี ใน PR #7 test พบว่า redirect ไปพอร์ตอื่นในเครื่องหลุดการดัก request ได้ แก้ก่อน push ด้วยการบล็อกที่ระดับเบราว์เซอร์ ไม่เคย release (R17) · ระหว่างทดลองครั้งแรก Chrome พยายามเชื่อมต่อล่วงหน้า (preconnect) ไปยัง host ของหน้า preview ผ่าน proxy แม้ request จริงถูกดักไว้แล้ว ไม่มีข้อมูลออก (host ไม่มีอยู่จริงและ proxy ปฏิเสธ) แก้ก่อนเขียนโค้ดจริงด้วยการปิด proxy และ DNS ของเบราว์เซอร์ หลังแก้ proxy ไม่รายงานการเชื่อมต่อใดๆ อีก บันทึกในความเสี่ยง R16</li>
     <li><b>การเปลี่ยนแปลง:</b> เพิ่ม <code>opessemper-visual</code>, port และ use case ใหม่, test ในเบราว์เซอร์จริง, คู่มือ, ADR-0006 (<a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a>) · API เปลี่ยน: <code>prepareGeneratedUi</code> เป็น async (ยังเป็น 0.0.x) · SKILL.md เปลี่ยน 1 จุด (บอกให้ agent รันคำสั่งถ่ายภาพและดูทุกภาพ) ซึ่งเป็นการเปลี่ยน prompt ที่มีผลต่อพฤติกรรม: ยังไม่มีชุด eval จึงไม่มีผลเทียบก่อน/หลัง (กฎ A3.13, A5.31) ไม่มีการเปลี่ยน model, provider หรือ data flow ออกนอกเครื่อง</li>
+    <li><b>การเปลี่ยนแปลง (PR #7, 20 ธ.ค. 2026):</b> โหมด <code>--url</code> สำหรับ dev server บนเครื่อง, ADR-0007, field <code>mode</code> ใน JSON, SKILL.md เพิ่มอีก 1 ประโยค (บอกให้ใช้ <code>--url</code> กับแอปที่รันบน dev server) · ไม่มี dependency ใหม่</li>
     <li><b>Dependency ใหม่:</b> <code>playwright-core@1.66.1</code> (Apache-2.0, 0 dependency) ใน runtime, ไม่อยู่ใน bundle, ไม่ดาวน์โหลดเบราว์เซอร์</li>
-    <li><b>การตัดสินใจของเจ้าของ:</b> ยืนยัน ADR-0004 และ ADR-0005 และ merge PR #5 (19 ธ.ค. 2026) · รอ: ADR-0006 และการ์ดเรื่องโหมด localhost</li>
-    <li><b>การอนุมัติ PR #6:</b> รอเจ้าของ (OpesSemper Founder) · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
+    <li><b>การตัดสินใจของเจ้าของ:</b> ยืนยัน ADR-0004 และ ADR-0005 และ merge PR #5 (19 ธ.ค. 2026) · เลือกให้ทำโหมด dev server เป็น PR ที่สองของ M4 ผ่านการ์ดในเธรด (20 ธ.ค. 2026) · ยืนยัน ADR-0006 และ ADR-0007 (Accepted) และสั่ง merge PR #6 ตามด้วย PR #7 ผ่านการ์ดในแชตโปรเจกต์ (20 ธ.ค. 2026)</li>
+    <li><b>การอนุมัติ PR #6 และ #7:</b> เจ้าของ (OpesSemper Founder) อนุมัติ 20 ธ.ค. 2026 และ merge ด้วยสิทธิ์ admin · ยังไม่มีการตรวจหรือการรับรองจากภายนอก</li>
     <li><b>ทบทวนครั้งถัดไป:</b> checkpoint M5 หรือ 19 มี.ค. 2027 แล้วแต่อย่างไหนถึงก่อน</li>
   </ul>
 </section>
@@ -677,7 +697,7 @@
   <div class="wrap">
     <h2>แหล่งอ้างอิงและหลักฐาน</h2>
     <ul>
-      <li>หลักฐาน: <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI run 50519612703</a> (377 pass, XSS control 26/45, node smoke ok) · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519610163">CodeQL run 50519610163</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/milestones">GitHub milestones</a></li>
+      <li>หลักฐาน: <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/6">PR #6</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/pull/7">PR #7</a> (dev server, <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50577513527">CI run 50577513527</a>: 388 pass) · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519612703">CI run 50519612703</a> (377 pass, XSS control 26/45, node smoke ok) · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/actions/runs/50519610163">CodeQL run 50519610163</a> · <a href="https://github.com/Kingcoloss/OpesSemperDesigner/milestones">GitHub milestones</a></li>
       <li><a href="https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en">OWASP ASVS 5.0.0</a> (ข้อ 1.3.1, 3.4.3, 5.3.2, 15.2.2; เลขข้อ 5.3.2 มาจากความรู้ของผู้จัดทำ ไม่ได้เปิดอ่านซ้ำรอบนี้) · <a href="https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/">OWASP LLM05:2025</a>, LLM06, LLM10</li>
       <li><code>playwright-core</code> 1.66.1 จาก npm (licence และ dependency ตรวจจาก registry 19 ธ.ค. 2026) · DOMPurify 3.5.1 (<code>dist/purify.min.js</code> จาก package ที่ติดตั้ง) · โดเมน <code>.invalid</code> ไม่มีวัน resolve ตาม RFC 6761</li>
       <li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>: เลขข้อ 1.4.10 Reflow และระดับมาจากความรู้ของผู้จัดทำ ไม่ได้เปิดอ่านซ้ำรอบนี้</li>

@@ -15,6 +15,7 @@ export const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
 export interface FakeLog {
 	rendered: { document: string; csp: string }[];
+	urls: string[];
 	closed: number;
 }
 
@@ -27,7 +28,7 @@ export function fakeLauncher(
 		readonly skipWidth?: number;
 		readonly contentWidth?: (v: Viewport) => number;
 	} = {},
-	log: FakeLog = { rendered: [], closed: 0 },
+	log: FakeLog = { rendered: [], urls: [], closed: 0 },
 ): BrowserLauncher & { log: FakeLog } {
 	const sanitizer: HtmlSanitizer = {
 		id: "fake-sanitizer@1",
@@ -46,22 +47,29 @@ export function fakeLauncher(
 		sanitizer,
 		async render(preview, viewports): Promise<RenderResult> {
 			log.rendered.push(preview);
-			if (options.renderThrows) throw new Error(options.renderThrows);
-			const captures: Capture[] = viewports
-				.filter((v) => v.width !== options.skipWidth)
-				.map((viewport) => ({
-					viewport,
-					contentWidth: options.contentWidth?.(viewport) ?? viewport.width,
-					contentHeight: viewport.height,
-					clipped: false,
-					png: PNG,
-				}));
-			return { captures, blocked: [] };
+			return capture(viewports);
+		},
+		async renderUrl(target, viewports): Promise<RenderResult> {
+			log.urls.push(target.href);
+			return capture(viewports);
 		},
 		async close() {
 			log.closed++;
 		},
 	};
+	function capture(viewports: readonly Viewport[]): RenderResult {
+		if (options.renderThrows) throw new Error(options.renderThrows);
+		const captures: Capture[] = viewports
+			.filter((v) => v.width !== options.skipWidth)
+			.map((viewport) => ({
+				viewport,
+				contentWidth: options.contentWidth?.(viewport) ?? viewport.width,
+				contentHeight: viewport.height,
+				clipped: false,
+				png: PNG,
+			}));
+		return { captures, blocked: [] };
+	}
 	return {
 		log,
 		async launch() {

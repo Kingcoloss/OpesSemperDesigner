@@ -55,7 +55,9 @@ export {
 } from "./application/use-cases/scan-sources.ts";
 export {
 	type VisualReport,
+	type VisualSource,
 	verifyVisual,
+	verifyVisualUrl,
 } from "./application/use-cases/verify-visual.ts";
 export {
 	type ColorParse,
@@ -102,6 +104,11 @@ export {
 	type Severity,
 	severityFromRisk,
 } from "./domain/severity.ts";
+export {
+	type LocalUrl,
+	type LocalUrlParse,
+	parseLocalUrl,
+} from "./domain/visual/local-url.ts";
 export {
 	type LayoutMeasure,
 	MAX_CAPTURE_HEIGHT,
