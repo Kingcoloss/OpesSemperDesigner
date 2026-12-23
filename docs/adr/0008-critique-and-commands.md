@@ -1,6 +1,6 @@
 # ADR-0008: Independent critique with a scored rubric, and six commands
 
-- Status: Proposed (owner to confirm on the M5 PR)
+- Status: Accepted (owner confirmed 2026-12-23 on a decision card)
 - Date: 2026-12-23
 - Refs: project instructions B5.5, B5.6, B1.5, B1.8, B2, B7, A4.19 to A4.22; ADR-0002, ADR-0004, ADR-0006, ADR-0007; OWASP
   Top 10 for LLM Applications 2025 LLM01, LLM05, LLM06, LLM10; OWASP ASVS 5.0.0 1.3.1; milestone M5
