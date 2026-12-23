@@ -59,7 +59,7 @@ written. A5.33 (vendor record) does not apply while the project is local-only (A
 | Antigravity CLI 1.6.3 | `plugin validate`, `plugin install`, `plugin list`                  | Installed; skill listed, commands converted to skills; not signed in, so no prompt was run |
 | Cursor, Devin Desktop | Not run                                                             | Written from documentation only                                                            |
 
-Claude Code, Codex, Gemini CLI and the skills CLI also installed from the pushed GitHub branch (in a `skills` tree URL,
+Claude Code, Codex, Gemini CLI, Antigravity and the skills CLI also installed from the pushed GitHub branch (in a `skills` tree URL,
 write a `/` in a branch name as `%2F`). No command shim was run against a live model.
 
 ## Consequences and risks for the final risk register
