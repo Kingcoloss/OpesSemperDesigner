@@ -57,7 +57,8 @@ written. A5.33 (vendor record) does not apply while the project is local-only (A
 | skills 1.12.2                      | `add --list`, `add -a claude-code codex cursor gemini-cli windsurf` | Installed to `.agents/skills/`, linked in `.claude/skills/` |
 | Antigravity, Cursor, Devin Desktop | Not run                                                             | Written from documentation only                             |
 
-All installs used a local clone. No command shim was run against a live model.
+Claude Code, Codex, Gemini CLI and the skills CLI also installed from the pushed GitHub branch (in a `skills` tree URL,
+write a `/` in a branch name as `%2F`). No command shim was run against a live model.
 
 ## Consequences and risks for the final risk register
 
