@@ -39,6 +39,12 @@ export {
 	checkDesignContract,
 } from "./application/use-cases/check-design-contract.ts";
 export {
+	type CritiqueStep,
+	gatherEvidence,
+	openRound,
+	recordReview,
+} from "./application/use-cases/critique-design.ts";
+export {
 	MAX_OUTPUT_BYTES,
 	type ParsedOutput,
 	parseModelOutput,
@@ -59,6 +65,15 @@ export {
 	verifyVisual,
 	verifyVisualUrl,
 } from "./application/use-cases/verify-visual.ts";
+export {
+	type Critique,
+	type CritiqueFinding,
+	type CritiqueStatus,
+	critiqueStatus,
+	type Evidence,
+	type Review,
+	type Round,
+} from "./domain/critique/critique.ts";
 export {
 	type ColorParse,
 	type ContrastResult,

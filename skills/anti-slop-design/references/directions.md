@@ -130,7 +130,7 @@ treat any entry as the new default; each carries its own "Watch" line for the se
 
 Borrow at most one trait from a second direction and name it. Mixed signals with no named primary are a tell (PRC-02).
 
-## 5. Steering words (used by later commands)
+## 5. Steering words (used by `bolder` and `quieter`)
 
 - **Bolder:** raise one axis (scale ratio, contrast, density contrast) and cut something elsewhere. Do not add more effects.
 - **Quieter:** lower scale ratio, reduce accents to one, drop decoration, keep the hierarchy.

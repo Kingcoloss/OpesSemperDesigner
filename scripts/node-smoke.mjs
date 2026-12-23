@@ -1,7 +1,7 @@
 // Proves the built package and CLI run on Node (instructions A3.17).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import {
 	contrastRatio,
@@ -147,4 +147,34 @@ const urlRun = await new Promise((done) => {
 devServer.close();
 assert.equal(urlRun.status, 0, urlRun.out);
 assert.equal(JSON.parse(urlRun.out).mode, "url");
+
+// M5 critique: packet with real screenshots, then a refused and an accepted review.
+const critique = "dist/infrastructure/cli/critique-main.js";
+const critiqueDir = ".opessemper/critique/node-smoke";
+rmSync(critiqueDir, { recursive: true, force: true });
+const packet = spawnSync("node", [
+	critique,
+	"packet",
+	page,
+	"--name",
+	"node-smoke",
+	"--design",
+	"tests/fixtures/design-contract/valid/full.md",
+]);
+assert.equal(packet.status, 0, `${packet.stdout}${packet.stderr}`);
+assert.ok(!packet.stdout.toString().includes("blocks a pass"), packet.stdout);
+const example = JSON.parse(
+	/```json\n([\s\S]*?)\n```/.exec(
+		readFileSync(`${critiqueDir}/round-1/packet.md`, "utf8"),
+	)[1],
+);
+const reviewFile = `${critiqueDir}/review.json`;
+const record = (review) => {
+	writeFileSync(reviewFile, JSON.stringify(review));
+	return spawnSync("node", [critique, "record", "node-smoke", reviewFile]);
+};
+assert.equal(record({ ...example, pass: true }).status, 2);
+const reviewed = record(example);
+assert.equal(reviewed.status, 1, reviewed.stderr.toString());
+assert.match(reviewed.stdout.toString(), /REVISE/);
 console.log("node smoke: ok");

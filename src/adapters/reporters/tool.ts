@@ -12,3 +12,9 @@ export const VISUAL_TOOL = {
 	name: "opessemper-visual",
 	version: "0.0.1",
 } as const;
+
+/** Identity written into critique records. `version` must match package.json (tests/critique/cli.test.ts). */
+export const CRITIQUE_TOOL = {
+	name: "opessemper-critique",
+	version: "0.0.1",
+} as const;

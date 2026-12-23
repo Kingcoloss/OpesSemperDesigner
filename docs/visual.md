@@ -56,7 +56,7 @@ tool does not fall back to another browser.
 - In file mode, pages that need JavaScript render without it. Use `--url` with your dev server instead.
 - Screenshots use the fonts installed on the machine; treat them as review evidence, not pixel baselines.
 - Pages taller than 16,384 px are cut, and the report says so.
-- Overlap, clipped text and the rest of the tell catalogue need a person or the reviewer (M5) to look at the images.
+- Overlap, clipped text and the rest of the tell catalogue need a person or a reviewer ([critique](critique.md)) to look at the images.
 - `--out` must be inside the current directory.
 
 ## Contributing

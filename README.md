@@ -1,7 +1,7 @@
 # OpesSemperDesigner
 
 Multi-provider agent plugins (Claude, OpenAI, Gemini and others) for anti-slop UX/UI design.
-Status: M3 scanner (skill, a DESIGN.md checker and a code-tell scanner; screenshots come in M4). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
+Status: M5 (skill with six commands, a DESIGN.md checker, a code-tell scanner, screenshots and an independent critique; provider packaging comes in M6). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
 
 ## Develop
 
@@ -56,11 +56,26 @@ full-page screenshots at 390, 768, 1280 and 1440 px. Without a usable browser it
 incomplete" and exits 2, never a pass. For a framework app, `opessemper-visual --url http://localhost:5173/` renders your running dev
 server with scripts on and lets the browser reach only that origin ([ADR-0007](docs/adr/0007-visual-dev-server-mode.md)). See [docs/visual.md](docs/visual.md) ([ADR-0006](docs/adr/0006-visual-verification.md)).
 
+## Commands and critique
+
+The skill knows six commands: `shape`, `critique`, `audit`, `polish`, `bolder` and `quieter`
+([steps](skills/anti-slop-design/references/commands.md)). Ask your agent for one by name.
+
+`opessemper-critique` runs the checks, packs the evidence for a reviewer who did not make the design, validates the
+reply and scores seven dimensions. It stops after 3 rounds and reports what remains.
+
+```sh
+node dist/infrastructure/cli/critique-main.js packet page.html          # writes the packet for the reviewer
+node dist/infrastructure/cli/critique-main.js record page review.json   # exit 0 pass, 1 not a pass
+```
+
+See [docs/critique.md](docs/critique.md) ([ADR-0008](docs/adr/0008-critique-and-commands.md)).
+
 ## Docs
 
 - [Milestones](docs/planning/milestones.md), [plan](docs/planning/plan.md), [severity scale](docs/planning/severity.md)
-- [Scanner guide](docs/scanner.md), [visual check guide](docs/visual.md)
+- [Scanner guide](docs/scanner.md), [visual check guide](docs/visual.md), [critique guide](docs/critique.md)
 - [Architecture](src/README.md) and [ADRs](docs/adr/)
-- [GRC checkpoint reports](docs/grc/reports/) and [security policy](SECURITY.md)
+- [GRC reports](docs/grc/reports/) (M0 to M4; the next one follows the last feature) and [security policy](SECURITY.md)
 
 Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Licence: Apache-2.0.
