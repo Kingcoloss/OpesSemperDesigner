@@ -1,7 +1,18 @@
 # OpesSemperDesigner
 
 Multi-provider agent plugins (Claude, OpenAI, Gemini and others) for anti-slop UX/UI design.
-Status: M5 (skill with six commands, a DESIGN.md checker, a code-tell scanner, screenshots and an independent critique; provider packaging comes in M6). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
+Status: M6 (skill with six commands, a DESIGN.md checker, a code-tell scanner, screenshots, an independent critique and packaging for several agents). Local-only, bring-your-own-key, no telemetry: prompts go only to the provider you choose.
+
+## Install
+
+In Claude Code:
+
+```sh
+claude plugin marketplace add Kingcoloss/OpesSemperDesigner
+claude plugin install opessemper-designer@opessemper
+```
+
+Codex, Gemini CLI, Antigravity, Cursor, Devin Desktop and other agents: see [docs/install.md](docs/install.md).
 
 ## Develop
 
@@ -10,13 +21,14 @@ Requires [Bun](https://bun.sh) 1.2+ and Node 20+.
 ```sh
 bun install
 bun run check   # Biome, tsc, tests, build, Node smoke test
+bun run shims   # regenerate provider manifests and shims after changing the skill or version
 ```
 
 ## Skill
 
 The canonical skill is [`skills/anti-slop-design/SKILL.md`](skills/anti-slop-design/SKILL.md) (Agent Skills format), with
 [tells](skills/anti-slop-design/references/tells.md) and [directions](skills/anti-slop-design/references/directions.md) loaded on demand.
-Provider packaging and `npx skills add` arrive in M6, so copy the folder into your agent's skills directory for now.
+Provider manifests and shims are generated from it ([ADR-0009](docs/adr/0009-multi-provider-packaging.md)).
 
 ## Design contract
 
@@ -73,6 +85,7 @@ See [docs/critique.md](docs/critique.md) ([ADR-0008](docs/adr/0008-critique-and-
 
 ## Docs
 
+- [Install guide](docs/install.md)
 - [Milestones](docs/planning/milestones.md), [plan](docs/planning/plan.md), [severity scale](docs/planning/severity.md)
 - [Scanner guide](docs/scanner.md), [visual check guide](docs/visual.md), [critique guide](docs/critique.md)
 - [Architecture](src/README.md) and [ADRs](docs/adr/)

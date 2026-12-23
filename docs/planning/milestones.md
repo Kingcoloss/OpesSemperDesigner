@@ -7,16 +7,16 @@ until the public API is declared.
 **Order (owner decisions, 2026-12-23):** M5, M6, M7, then an internal red/blue team test (S1), then one GRC evaluation
 (S2). M0 to M4 each produced a GRC report; from M5 on, no milestone does.
 
-| ID  | Milestone                         | Scope (instructions ref)                                                                                                                            | Target version | Status      |
-| --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
-| M0  | Foundation                        | Repo structure (Clean Architecture), toolchain, CI, planning docs, severity scale, GRC baseline (A1-A5)                                             | 0.0.1          | Done        |
-| M1  | Skill core                        | Canonical `SKILL.md` (B1, B2) in Agent Skills format, `references/` tell catalogue and direction vocabulary (B5.1, B4)                              | 0.1.0          | Done        |
-| M2  | Design contract                   | DESIGN.md template, parser adapter to own JSON Schema model, contrast validator (errors), DTCG export, ADR for the pinned spec revision (B5.2)      | 0.2.0          | Done        |
-| M3  | Scanner                           | Zero-dependency code-tell scanner: CI exit codes, JSON/SARIF, ignore comments, optional post-edit hook (B5.3)                                       | 0.3.0          | Done        |
-| M4  | Visual verification               | Headless-Chrome screenshots at 390/768/1280/1440 px; reports "incomplete" when rendering is unavailable (B5.4)                                      | 0.4.0          | Done        |
-| M5  | Critique and commands             | Fresh-context reviewer / scored rubric (max 3 rounds); commands shape, critique, audit, polish, bolder, quieter (B5.5, B5.6)                        | 0.5.0          | Done        |
-| M6  | Multi-provider packaging          | Provider adapters behind one port, shims (Claude plugin, Codex, AGENTS.md, .cursor/rules, .gemini/, .windsurfrules), `npx skills add` (B5.7, A4)    | 0.6.0          | Not started |
-| M7  | Self-evaluation and first release | Eval set (domain x platform), before/after screenshots, scanner with vs without skill, SBOM, provenance, Scorecard, OpenSSF badge (B5.8, A3, A4.24) | 0.7.0          | Not started |
+| ID  | Milestone                         | Scope (instructions ref)                                                                                                                                              | Target version | Status      |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
+| M0  | Foundation                        | Repo structure (Clean Architecture), toolchain, CI, planning docs, severity scale, GRC baseline (A1-A5)                                                               | 0.0.1          | Done        |
+| M1  | Skill core                        | Canonical `SKILL.md` (B1, B2) in Agent Skills format, `references/` tell catalogue and direction vocabulary (B5.1, B4)                                                | 0.1.0          | Done        |
+| M2  | Design contract                   | DESIGN.md template, parser adapter to own JSON Schema model, contrast validator (errors), DTCG export, ADR for the pinned spec revision (B5.2)                        | 0.2.0          | Done        |
+| M3  | Scanner                           | Zero-dependency code-tell scanner: CI exit codes, JSON/SARIF, ignore comments, optional post-edit hook (B5.3)                                                         | 0.3.0          | Done        |
+| M4  | Visual verification               | Headless-Chrome screenshots at 390/768/1280/1440 px; reports "incomplete" when rendering is unavailable (B5.4)                                                        | 0.4.0          | Done        |
+| M5  | Critique and commands             | Fresh-context reviewer / scored rubric (max 3 rounds); commands shape, critique, audit, polish, bolder, quieter (B5.5, B5.6)                                          | 0.5.0          | Done        |
+| M6  | Multi-provider packaging          | Shims and manifests (Claude plugin, Codex, AGENTS.md, .cursor/rules, .gemini/, .windsurfrules), `npx skills add` (B5.7); no provider API adapters (owner, 2026-12-23) | 0.6.0          | In review   |
+| M7  | Self-evaluation and first release | Eval set (domain x platform), before/after screenshots, scanner with vs without skill, SBOM, provenance, Scorecard, OpenSSF badge (B5.8, A3, A4.24)                   | 0.7.0          | Not started |
 
 ## Stages after the last feature
 
@@ -43,7 +43,7 @@ CHANGELOG entry, new risks recorded in the milestone's ADR (they enter the risk 
 - **M3** One failing-then-passing fixture per rule (24px targets, `outline: none`, `div` + `onClick` without role, missing `prefers-reduced-motion`, streamed output without `aria-live`, `:invalid` before interaction); SARIF validates against the 2.1.0 schema; runs on Bun and Node.
 - **M4** Screenshots at all four widths for the fixture app; missing browser produces an explicit "visual verification incomplete" result, never a pass.
 - **M5** Reviewer has no access to the generator's context; rubric scores recorded; loop stops at 3 rounds and reports what remains.
-- **M6** Same contract test suite passes for every adapter (mocked responses); live-provider suite runnable on demand; vendor/privacy record per provider (A5.33).
+- **M6** Skill passes the Agent Skills reference validator; Claude Code, Codex, Gemini CLI and `npx skills add` install it from a clean clone; shims are generated and checked for drift; hosts not run are listed as unverified (ADR-0009).
 - **M7** Eval run recorded (test set, date, model version, anti-slop score, unsafe output, accessibility regressions, prompt-injection results); SBOM and provenance attached to the tagged release.
 
 GitHub milestones mirror this table: https://github.com/Kingcoloss/OpesSemperDesigner/milestones
