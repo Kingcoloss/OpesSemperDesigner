@@ -1,6 +1,6 @@
 # ADR-0010: Scan scripts, and never call an incomplete scan a pass
 
-- Status: Proposed (awaiting owner confirmation on the pull request)
+- Status: Accepted (owner confirmed 2026-12-23 on a decision card)
 - Date: 2026-12-23
 - Refs: project instructions A1.4, A3.11, A4.22, B1.8, B5.3, B5.5, B7; amends ADR-0004 decisions 2, 6 and 7
 
