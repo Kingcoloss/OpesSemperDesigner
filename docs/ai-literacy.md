@@ -7,7 +7,7 @@ advice; see "Legal status" at the end.
 ## 1. What the plugin is and is not
 
 - It is a set of instructions (`skills/anti-slop-design/`) and local tools (`opessemper-design check`, the `opessemper-scan`
-  code scanner, later a screenshot runner) that steer a coding agent toward product-specific, accessible UI.
+  code scanner, the `opessemper-visual` screenshot runner, the `opessemper-critique` review loop) that steer a coding agent toward product-specific, accessible UI.
 - It does not contain or host an AI model. The model is the one you choose (Claude, OpenAI, Gemini or another) and
   runs under that provider's terms, with your own API key or subscription.
 - It sends nothing anywhere by itself: no telemetry, no logs, no hosted storage. Your agent sends your prompts, code
@@ -44,6 +44,10 @@ removed focus outline, a clickable element with no role, motion with no reduced-
 it misses more than it invents: a clean scan does not mean the page is accessible. It cannot see contrast on images,
 focus hidden behind sticky bars, motion started from JavaScript, or the layout on a phone. An ignore comment records
 a choice with its reason; it is not a way to make the check pass.
+
+`opessemper-critique` ([critique guide](critique.md)) lets a second AI context score the design from 0 to 4 on seven
+points. That score is one model's opinion with rules on top. Two reviewers can disagree, a reviewer can miss a fault,
+and a pass is not proof of accessibility or taste. The tool cannot prove that the reviewer really had a fresh context.
 
 ## 4. What stays with people
 

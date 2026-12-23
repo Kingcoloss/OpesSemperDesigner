@@ -43,7 +43,12 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 - Dependency: `playwright-core` 1.66.1 (runtime, external to the bundle; no browser download).
 - `opessemper-visual --url`: screenshots of a running dev server on `localhost`, `127.0.0.1` or `[::1]` with scripts on; the browser can reach only that origin (dead proxy with a single bypass), everything else is refused and listed; `verifyVisualUrl` and `parseLocalUrl`; report field `mode` (`html` or `url`) (ADR-0007).
 - GRC checkpoint report for M4 in `docs/grc/reports/`.
+- M5 critique: `opessemper-critique` CLI (`packet`, `record`, `report`). Runs the scanner, screenshots and design-contract check, writes one packet for a reviewer with a fresh context, validates the reply against `schemas/design-review.v1.schema.json`, scores seven dimensions and stops after 3 rounds with a list of what remains; exit 0 pass, 1 not a pass, 2 refused or usage error (ADR-0008).
+- Critique rules in code: catalogue severities cannot be lowered, P0 and P1 findings cap a score, missing evidence or a reviewer that shared the maker's context never passes; records follow `schemas/critique-report.v1.schema.json`.
+- Six commands in the skill: shape, critique, audit, polish, bolder and quieter (`references/commands.md`), and the critique rubric (`references/rubric.md`).
+- `docs/critique.md` user guide.
 
 ### Changed
 
+- Plan: no GRC report per milestone from M5 on. After M7 come an internal red/blue team test and one GRC evaluation (`docs/planning/`).
 - `HtmlSanitizer.sanitize` may return a promise and `prepareGeneratedUi` is now async (it fails closed on a rejected promise too).

@@ -10,10 +10,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { VISUAL_TOOL } from "../../src/adapters/reporters/tool.ts";
-import {
-	type LauncherFactory,
-	runVisualCli,
-} from "../../src/infrastructure/cli/visual-cli.ts";
+import { runVisualCli } from "../../src/infrastructure/cli/visual-cli.ts";
+import type { LauncherFactory } from "../../src/infrastructure/visual/capture.ts";
 import { fakeLauncher } from "./fakes.ts";
 
 const ROOT = resolve(import.meta.dir, "../..");

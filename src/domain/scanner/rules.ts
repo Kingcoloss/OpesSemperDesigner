@@ -130,7 +130,7 @@ const HIGH_RISK = new Set([
 ]);
 
 /** docs/planning/severity.md rule 3: checkout, account, booking and support are raised one level. */
-function highRiskFlow(path: string): string | undefined {
+export function highRiskFlow(path: string): string | undefined {
 	const words = path
 		.replace(/\.[A-Za-z]+$/, "")
 		.replace(/([a-z])([A-Z])/g, "$1 $2")

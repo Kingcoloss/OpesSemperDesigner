@@ -1,0 +1,166 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:opessemper:schema:design-review:v1",
+	"title": "Design review reply",
+	"description": "What a reviewer returns for one opessemper-critique packet (ADR-0008). Model output: validated before use.",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schemaVersion",
+		"packetId",
+		"reviewer",
+		"context",
+		"scores",
+		"findings",
+		"keep"
+	],
+	"properties": {
+		"schemaVersion": {
+			"const": 1
+		},
+		"packetId": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+			"description": "the packet id (a UUID) from the packet"
+		},
+		"reviewer": {
+			"$ref": "#/$defs/line200"
+		},
+		"context": {
+			"enum": ["fresh", "shared"]
+		},
+		"scores": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"hierarchy",
+				"type",
+				"spacing",
+				"motion",
+				"accessibility",
+				"responsive",
+				"anti-slop"
+			],
+			"properties": {
+				"hierarchy": {
+					"$ref": "#/$defs/score"
+				},
+				"type": {
+					"$ref": "#/$defs/score"
+				},
+				"spacing": {
+					"$ref": "#/$defs/score"
+				},
+				"motion": {
+					"$ref": "#/$defs/score"
+				},
+				"accessibility": {
+					"$ref": "#/$defs/score"
+				},
+				"responsive": {
+					"$ref": "#/$defs/score"
+				},
+				"anti-slop": {
+					"$ref": "#/$defs/score"
+				}
+			}
+		},
+		"findings": {
+			"type": "array",
+			"maxItems": 40,
+			"items": {
+				"$ref": "#/$defs/finding"
+			}
+		},
+		"keep": {
+			"type": "array",
+			"maxItems": 5,
+			"items": {
+				"$ref": "#/$defs/line300"
+			}
+		}
+	},
+	"$defs": {
+		"line200": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 200,
+			"pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$",
+			"description": "one line of plain text with no control characters"
+		},
+		"line300": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 300,
+			"pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$",
+			"description": "one line of plain text with no control characters"
+		},
+		"line600": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 600,
+			"pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*$",
+			"description": "one line of plain text with no control characters"
+		},
+		"dimension": {
+			"enum": [
+				"hierarchy",
+				"type",
+				"spacing",
+				"motion",
+				"accessibility",
+				"responsive",
+				"anti-slop"
+			]
+		},
+		"score": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["score", "reason"],
+			"properties": {
+				"score": {
+					"type": ["integer", "null"],
+					"minimum": 0,
+					"maximum": 4
+				},
+				"reason": {
+					"$ref": "#/$defs/line600"
+				}
+			}
+		},
+		"finding": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"ruleId",
+				"dimension",
+				"severity",
+				"where",
+				"problem",
+				"fix"
+			],
+			"properties": {
+				"ruleId": {
+					"type": "string",
+					"pattern": "^([A-Z]{3}-[0-9]{2}|OTHER)$",
+					"description": "a tell id from the packet, or OTHER"
+				},
+				"dimension": {
+					"$ref": "#/$defs/dimension"
+				},
+				"severity": {
+					"enum": ["P0", "P1", "P2", "P3"]
+				},
+				"where": {
+					"$ref": "#/$defs/line300"
+				},
+				"problem": {
+					"$ref": "#/$defs/line600"
+				},
+				"fix": {
+					"$ref": "#/$defs/line600"
+				}
+			}
+		}
+	}
+}

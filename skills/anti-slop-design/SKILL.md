@@ -1,7 +1,7 @@
 ---
 
 name: anti-slop-design
-description: Use when designing, building, restyling, auditing or critiquing any user interface (web page, app screen, component, dashboard, chat or AI surface) so it carries product-specific design choices instead of unexamined AI defaults and meets an accessibility floor. Triggers on requests such as "design", "build a landing page", "make this look better", "audit this UI", "does this look generated".
+description: Use when designing, building, restyling, auditing or critiquing any user interface (web page, app screen, component, dashboard, chat or AI surface) so it carries product-specific design choices instead of unexamined AI defaults and meets an accessibility floor. Triggers on requests such as "design", "build a landing page", "make this look better", "audit this UI", "critique", "polish", "make it bolder", "make it quieter", "does this look generated".
 license: Apache-2.0
 metadata:
 version: "0.1.0"
@@ -33,6 +33,12 @@ Precedence when rules conflict: user > Floor rules below > approved brief > this
 5. **Build the real screen.** For an app, build the working product screen with real states, not a marketing hero.
 6. **Verify, then report.** Run the checks you have, look at the render, list the tells from
    `references/tells.md` that remain and why they are accepted. Say what you ran and what you could not run.
+
+## Commands
+
+`shape` (decide the direction before code), `critique` (independent scored review, at most 3 rounds), `audit` (find
+problems, change nothing), `polish` (finish details), `bolder`, `quieter`. When the user asks for one by name or by
+meaning, load `references/commands.md` and follow that section.
 
 ## Rule tiers
 
@@ -86,6 +92,8 @@ date, colour, table or tree components). Anything not Baseline is progressive en
 
 - `references/tells.md`: severity-ranked tell catalogue. Each entry has why it reads as AI, a fix and how it is checked.
   Six or more distinct tells on one page make the page a "template" (P1 or worse).
+- `references/commands.md`: steps, limits and "done when" for the six commands.
+- `references/rubric.md`: the seven critique scores, for reviews without the tool.
 - `references/directions.md`: brief questions, axes, ten named directions, direction record, steering words.
 - `assets/DESIGN.md`: design contract template (grey placeholders, decision table).
 
@@ -99,5 +107,6 @@ and `:invalid` styling before interaction. Record a deliberate choice on the lin
 `opessemper-visual page.html`: it sanitizes the page, renders it with scripts and network off, writes full-page
 screenshots at 390, 768, 1280 and 1440 px and reports sideways scroll (FLR-11). For an app on a running dev
 server, use `opessemper-visual --url http://localhost:PORT/path` instead. Open and look at every screenshot.
-Exit 2 or "VISUAL VERIFICATION INCOMPLETE" means nothing was verified: say so. The reviewer commands ship later;
-until then the rest of the Floor and the catalogue are checked by hand on the screenshots; report that honestly.
+Exit 2 or "VISUAL VERIFICATION INCOMPLETE" means nothing was verified: say so. Before you call a design done, run
+`critique`: `opessemper-critique` packs the evidence for a reviewer who did not make the design, checks the reply and
+scores it. What no tool sees in the Floor and the catalogue is checked by eye on the screenshots; report that honestly.

@@ -1,30 +1,15 @@
-import { mkdirSync, statSync, writeFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import {
-	basename,
-	extname,
-	isAbsolute,
-	join,
-	relative,
-	resolve,
-	sep,
-} from "node:path";
-import {
-	type ChromiumOptions,
-	PlaywrightChromiumLauncher,
-} from "../../adapters/browser/playwright-chromium.ts";
+import { resolve } from "node:path";
+import { PlaywrightChromiumLauncher } from "../../adapters/browser/playwright-chromium.ts";
 import {
 	formatVisualText,
 	toVisualJson,
 } from "../../adapters/reporters/visual-report.ts";
-import type { BrowserLauncher } from "../../application/ports/visual-browser.ts";
-import { MAX_OUTPUT_BYTES } from "../../application/use-cases/parse-model-output.ts";
+import { inside } from "../fs/output-paths.ts";
 import {
-	type VisualReport,
-	verifyVisual,
-	verifyVisualUrl,
-} from "../../application/use-cases/verify-visual.ts";
-import { parseLocalUrl } from "../../domain/visual/local-url.ts";
+	captureVisual,
+	type LauncherFactory,
+	type VisualTarget,
+} from "../visual/capture.ts";
 
 export const VISUAL_USAGE = `Usage:
   opessemper-visual <page.html> [--out <dir>] [--format text|json] [--browser <path>]
@@ -49,11 +34,8 @@ export interface VisualCliIo {
 	readonly env: Readonly<Record<string, string | undefined>>;
 }
 
-export type LauncherFactory = (options: ChromiumOptions) => BrowserLauncher;
-
 interface Options {
-	/** A file path, or the --url value. */
-	readonly target: { readonly kind: "file" | "url"; readonly value: string };
+	readonly target: VisualTarget;
 	readonly out: string;
 	readonly format: "text" | "json";
 	readonly browser: string | undefined;
@@ -82,50 +64,11 @@ export async function runVisualCli(
 		);
 		return 2;
 	}
-	const launcherOptions = options.browser
-		? { executablePath: options.browser }
-		: {};
-	let report: VisualReport;
-	let stem: string;
-	if (options.target.kind === "url") {
-		const parsed = parseLocalUrl(options.target.value);
-		stem = parsed.ok ? urlStem(parsed.url.href) : "page";
-		report = parsed.ok
-			? await verifyVisualUrl(
-					parsed.url,
-					makeLauncher({
-						...launcherOptions,
-						allowOrigin: parsed.url.origin,
-					}),
-				)
-			: { verification: "incomplete", reason: parsed.reason, pass: false };
-	} else {
-		const file = options.target.value;
-		stem = safeStem(file);
-		const input = await readInput(resolve(io.cwd, file));
-		report =
-			typeof input === "string"
-				? await verifyVisual(
-						{
-							ok: true,
-							text: input,
-							model: `file:${basename(file)}`,
-							usage: { inputTokens: 0, outputTokens: 0 },
-						},
-						makeLauncher(launcherOptions),
-					)
-				: { verification: "incomplete", reason: input.reason, pass: false };
-	}
-
-	const screenshots: string[] = [];
-	if (report.verification === "complete") {
-		mkdirSync(outDir, { recursive: true });
-		for (const capture of report.captures) {
-			const path = join(outDir, `${stem}-${capture.viewport.width}.png`);
-			writeFileSync(path, capture.png);
-			screenshots.push(relative(io.cwd, path).split(sep).join("/"));
-		}
-	}
+	const { report, screenshots } = await captureVisual(
+		options.target,
+		{ cwd: io.cwd, outDir, browser: options.browser },
+		makeLauncher,
+	);
 	io.stdout(
 		options.format === "json"
 			? JSON.stringify(toVisualJson(report, screenshots), null, 2)
@@ -172,43 +115,4 @@ function parseOptions(
 	}
 	if (files.length !== 1 || file === undefined) return undefined;
 	return { target: { kind: "file", value: file }, out, format, browser };
-}
-
-/** The size cap is checked before reading, so a huge file is never loaded (instructions A4.22). */
-async function readInput(
-	path: string,
-): Promise<string | { readonly reason: string }> {
-	try {
-		const stat = statSync(path);
-		if (!stat.isFile()) return { reason: `Not a file: ${path}` };
-		if (stat.size > MAX_OUTPUT_BYTES) {
-			return {
-				reason: `The page is larger than ${MAX_OUTPUT_BYTES} bytes, so it was not rendered.`,
-			};
-		}
-		return await readFile(path, "utf8");
-	} catch {
-		return { reason: `Cannot read: ${path}` };
-	}
-}
-
-function inside(root: string, target: string): boolean {
-	const rel = relative(resolve(root), target);
-	return (
-		rel === "" ||
-		(rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
-	);
-}
-
-function safeStem(file: string): string {
-	const stem = basename(file, extname(file)).replace(/[^A-Za-z0-9._-]/g, "_");
-	return stem === "" || stem.startsWith(".") ? "page" : stem.slice(0, 80);
-}
-
-/** `http://localhost:5173/app/` becomes `localhost_5173_app`. */
-function urlStem(href: string): string {
-	const { host, pathname } = new URL(href);
-	let stem = `${host}${pathname}`.replace(/[^A-Za-z0-9.-]/g, "_");
-	while (stem.endsWith("_")) stem = stem.slice(0, -1);
-	return stem === "" ? "page" : stem.slice(0, 80);
 }
