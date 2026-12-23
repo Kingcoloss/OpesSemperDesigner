@@ -22,7 +22,7 @@ export class LineIndex {
 
 /** File kinds the scanner reads. Anything else is not scanned. */
 export type SourceKind =
-	"css" | "scss" | "html" | "vue" | "svelte" | "astro" | "jsx";
+	"css" | "scss" | "html" | "vue" | "svelte" | "astro" | "jsx" | "js";
 
 const KINDS: Record<string, SourceKind> = {
 	css: "css",
@@ -34,13 +34,28 @@ const KINDS: Record<string, SourceKind> = {
 	astro: "astro",
 	jsx: "jsx",
 	tsx: "jsx",
+	// Plain JavaScript often holds JSX. TypeScript cannot: there `<` is a generic or an assertion.
+	js: "jsx",
+	mjs: "jsx",
+	cjs: "jsx",
+	ts: "js",
+	mts: "js",
+	cts: "js",
 };
+
+/** Stylesheets and templates the scanner cannot read. They hold UI, so a scan that meets one is not complete. */
+const UNREAD_UI =
+	/\.(sass|less|styl|stylus|mdx|ejs|hbs|handlebars|mustache|njk|twig|liquid|pug|haml|slim|erb|php|cshtml|razor|jsp|marko)$/i;
 
 export const SCANNED_EXTENSIONS: readonly string[] = Object.keys(KINDS);
 
 export function sourceKind(path: string): SourceKind | undefined {
 	const match = /\.([A-Za-z]+)$/.exec(path);
 	return match?.[1] ? KINDS[match[1].toLowerCase()] : undefined;
+}
+
+export function isUnreadUi(path: string): boolean {
+	return UNREAD_UI.test(path);
 }
 
 /** Splits `text` on `separator` at depth 0, outside strings, brackets and parentheses. */

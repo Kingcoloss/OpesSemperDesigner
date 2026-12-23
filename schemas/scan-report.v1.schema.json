@@ -10,6 +10,7 @@
 		"tool",
 		"threshold",
 		"pass",
+		"complete",
 		"scanned",
 		"counts",
 		"findings",
@@ -31,7 +32,14 @@
 			}
 		},
 		"threshold": { "$ref": "#/$defs/severity" },
-		"pass": { "type": "boolean" },
+		"pass": {
+			"description": "True only for a complete scan with no finding at or above the threshold.",
+			"type": "boolean"
+		},
+		"complete": {
+			"description": "False when nothing was scanned, or source that holds UI was not read or read only in part (see skipped).",
+			"type": "boolean"
+		},
 		"scanned": { "type": "integer", "minimum": 0 },
 		"counts": {
 			"type": "object",

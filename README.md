@@ -46,12 +46,12 @@ can and cannot tell you.
 
 ## Code-tell scanner
 
-`opessemper-scan` reads CSS, SCSS, HTML, Vue, Svelte, Astro, JSX and TSX and reports defaults the code makes certain:
+`opessemper-scan` reads CSS, SCSS, HTML, Vue, Svelte, Astro, JavaScript and TypeScript and reports defaults the code makes certain:
 removed focus outlines, clickable `div`s, motion without `prefers-reduced-motion`, targets under 24 px, streamed output
 without `aria-live`, and `:invalid` before interaction. No dependencies; runs on Node 20+ and Bun.
 
 ```sh
-node dist/infrastructure/cli/scan-main.js .                    # exit 1 on P0/P1 findings
+node dist/infrastructure/cli/scan-main.js .                    # exit 1 on P0/P1 findings, 2 if UI source was not read
 node dist/infrastructure/cli/scan-main.js . --format sarif > scan.sarif
 ```
 

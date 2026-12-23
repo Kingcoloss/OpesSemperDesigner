@@ -102,7 +102,7 @@ date, colour, table or tree components). Anything not Baseline is progressive en
 `opessemper-design check` validates DESIGN.md: schema, references, WCAG contrast of token pairs (errors), unrecorded
 reflex fonts. After editing UI code, run `opessemper-scan` on the project root: it reports removed focus outlines,
 clickable `div`s, motion without reduced-motion handling, targets under 24 px, streamed output without a live region
-and `:invalid` styling before interaction. Record a deliberate choice on the line above with
+and `:invalid` styling before interaction. "INCOMPLETE" (exit 2) is not a pass: name the files it skipped. Record a deliberate choice on the line above with
 `opessemper-ignore RULE-ID: reason`; never add one only to pass. For a generated HTML page, run
 `opessemper-visual page.html`: it sanitizes the page, renders it with scripts and network off, writes full-page
 screenshots at 390, 768, 1280 and 1440 px and reports sideways scroll (FLR-11). For an app on a running dev

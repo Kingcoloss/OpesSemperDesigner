@@ -60,3 +60,9 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/); versions
 
 - Plan: no GRC report per milestone from M5 on. After M7 come an internal red/blue team test and one GRC evaluation (`docs/planning/`).
 - `HtmlSanitizer.sanitize` may return a promise and `prepareGeneratedUi` is now async (it fails closed on a rejected promise too).
+- `opessemper-scan` returns INCOMPLETE and exit 2 instead of PASS when UI source was not read (unsupported UI language, over a limit, or lost track). JSON report: new field `complete`, and `pass` is false for an incomplete scan (ADR-0010).
+
+### Fixed
+
+- `opessemper-scan` reported PASS with "0 skipped" when the UI was in `.js` or `.ts` files or in a `<script>`. It now reads scripts, with the markup and CSS in their strings (ADR-0010).
+- `opessemper-critique packet` left files given with `--source` off the reviewer's list when the scanner could not read them, so such a page could never pass. It now lists all of them except symbolic links.
