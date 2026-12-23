@@ -1,0 +1,14 @@
+{
+	"name": "opessemper",
+	"owner": {
+		"name": "Kingcoloss"
+	},
+	"description": "Multi-provider agent plugins for anti-slop UX/UI design.",
+	"plugins": [
+		{
+			"name": "opessemper-designer",
+			"source": "./",
+			"description": "Multi-provider agent plugins for anti-slop UX/UI design."
+		}
+	]
+}

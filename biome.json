@@ -11,7 +11,16 @@
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab",
-		"includes": ["**", "!skills/**/*.md", "!tests/fixtures/**"]
+		"includes": [
+			"**",
+			"!skills/**/*.md",
+			"!tests/fixtures/**",
+			"!commands/**",
+			"!shims/**",
+			"!plugin.json",
+			"!.claude-plugin/**",
+			"!gemini-extension.json"
+		]
 	},
 	"linter": {
 		"enabled": true,

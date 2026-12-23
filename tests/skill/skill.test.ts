@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { SEVERITIES } from "../../src/domain/severity.ts";
 
 const SKILL_DIR = resolve(import.meta.dir, "../../skills/anti-slop-design");
@@ -31,6 +32,26 @@ describe("SKILL.md (Agent Skills format)", () => {
 		expect(fields.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 		expect(fields.name?.length).toBeLessThanOrEqual(64);
 		expect(fields.name).not.toMatch(/claude|anthropic/);
+	});
+
+	// Strict validators (skills-ref) reject any other top-level key; extras belong under metadata.
+	test("uses only the top-level keys the specification allows", () => {
+		const allowed = [
+			"name",
+			"description",
+			"license",
+			"compatibility",
+			"metadata",
+			"allowed-tools",
+		];
+		const block = /^---\n([\s\S]*?)\n---\n/.exec(source)?.[1] ?? "";
+		const parsed = parseYaml(block) as Record<string, unknown>;
+		expect(Object.keys(parsed).filter((k) => !allowed.includes(k))).toEqual([]);
+		const metadata = parsed.metadata as Record<string, unknown>;
+		expect(typeof metadata.version).toBe("string");
+		for (const value of Object.values(metadata)) {
+			expect(typeof value).toBe("string");
+		}
 	});
 
 	test("description is present, bounded and has no angle brackets", () => {
