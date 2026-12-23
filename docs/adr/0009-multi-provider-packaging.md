@@ -35,9 +35,10 @@ written. A5.33 (vendor record) does not apply while the project is local-only (A
    and `.claude-plugin/marketplace.json` (Claude Code; Codex reads this marketplace too), `gemini-extension.json`.
 2. **Agent Plugins schema 1.0.0, not the newer 1.1.0.** Codex 0.180.0 rejects a 1.1.0 manifest with "missing or invalid
    plugin.json" and installs a 1.0.0 one. Revisit when Codex accepts 1.1.0.
-3. **Command shims** only where the host has its own command format: `commands/*.md` (Claude Code) and
-   `commands/*.toml` (Gemini CLI). Each host reads only its own extension. Codex, Cursor and Antigravity invoke the skill
-   and name the command.
+3. **Command shims** only where the host has its own command format: `commands/*.toml` (Gemini CLI) and
+   `shims/claude/commands/*.md` (Claude Code, named in `.claude-plugin/plugin.json`). Antigravity converts every file in
+   `commands/` to a skill, so one folder holding both formats gave it each command twice. Codex and Cursor invoke the
+   skill and name the command.
 4. **Project rule files** in `shims/project/`: AGENTS.md, Cursor, Devin, `.windsurfrules` and `.gemini/commands/`.
 5. **Generator:** `scripts/generate-shims.ts` (`bun run shims`). Generated files are excluded from the Biome formatter,
    which rewrites Markdown frontmatter.
@@ -48,14 +49,15 @@ written. A5.33 (vendor record) does not apply while the project is local-only (A
 
 ## Verification (2026-12-23)
 
-| Host                               | Run                                                                 | Result                                                      |
-| ---------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| skills-ref 0.1.1                   | `agentskills validate`                                              | Failed before the fix, passes after                         |
-| Claude Code 2.1.357                | `plugin validate`, `marketplace add`, `install`, `details`          | Installed; skill and six commands listed                    |
-| Codex 0.180.0                      | `marketplace add`, `plugin add`, `debug prompt-input`               | Installed; skill present in the model prompt                |
-| Gemini CLI 0.74.1                  | `extensions validate`, `install`, `skills list`                     | Installed; skill enabled                                    |
-| skills 1.12.2                      | `add --list`, `add -a claude-code codex cursor gemini-cli windsurf` | Installed to `.agents/skills/`, linked in `.claude/skills/` |
-| Antigravity, Cursor, Devin Desktop | Not run                                                             | Written from documentation only                             |
+| Host                  | Run                                                                 | Result                                                                                     |
+| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| skills-ref 0.1.1      | `agentskills validate`                                              | Failed before the fix, passes after                                                        |
+| Claude Code 2.1.357   | `plugin validate`, `marketplace add`, `install`, `details`          | Installed; skill and six commands listed                                                   |
+| Codex 0.180.0         | `marketplace add`, `plugin add`, `debug prompt-input`               | Installed; skill present in the model prompt                                               |
+| Gemini CLI 0.74.1     | `extensions validate`, `install`, `skills list`                     | Installed; skill enabled                                                                   |
+| skills 1.12.2         | `add --list`, `add -a claude-code codex cursor gemini-cli windsurf` | Installed to `.agents/skills/`, linked in `.claude/skills/`                                |
+| Antigravity CLI 1.6.3 | `plugin validate`, `plugin install`, `plugin list`                  | Installed; skill listed, commands converted to skills; not signed in, so no prompt was run |
+| Cursor, Devin Desktop | Not run                                                             | Written from documentation only                                                            |
 
 Claude Code, Codex, Gemini CLI and the skills CLI also installed from the pushed GitHub branch (in a `skills` tree URL,
 write a `/` in a branch name as `%2F`). No command shim was run against a live model.

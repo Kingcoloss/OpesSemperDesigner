@@ -15,5 +15,6 @@
 		"ux",
 		"accessibility",
 		"agent-skills"
-	]
+	],
+	"commands": "./shims/claude/commands/"
 }

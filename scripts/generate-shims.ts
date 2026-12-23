@@ -134,7 +134,13 @@ export function buildShims(sources: Sources): Map<string, string> {
 	);
 	files.set(
 		".claude-plugin/plugin.json",
-		json({ name: pkg.name, displayName: DISPLAY_NAME, ...about }),
+		json({
+			name: pkg.name,
+			displayName: DISPLAY_NAME,
+			...about,
+			// Not in commands/: Antigravity converts every file there and would list each command twice (ADR-0009).
+			commands: "./shims/claude/commands/",
+		}),
 	);
 	// Codex reads this Claude-format marketplace too.
 	files.set(
@@ -156,7 +162,10 @@ export function buildShims(sources: Sources): Map<string, string> {
 	);
 
 	for (const command of commands) {
-		files.set(`commands/${command.name}.md`, claudeCommand(command));
+		files.set(
+			`shims/claude/commands/${command.name}.md`,
+			claudeCommand(command),
+		);
 		const toml = geminiCommand(command);
 		files.set(`commands/${command.name}.toml`, toml);
 		files.set(`shims/project/.gemini/commands/${command.name}.toml`, toml);

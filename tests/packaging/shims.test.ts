@@ -51,10 +51,12 @@ describe("generated shims", () => {
 			COMMANDS,
 		);
 		for (const name of COMMANDS) {
-			const claude = frontmatter(`commands/${name}.md`);
+			const claude = frontmatter(`shims/claude/commands/${name}.md`);
 			expect(typeof claude.description).toBe("string");
-			expect(read(`commands/${name}.md`)).toContain(`"## ${name}" section`);
-			expect(read(`commands/${name}.md`)).toContain("$ARGUMENTS");
+			expect(read(`shims/claude/commands/${name}.md`)).toContain(
+				`"## ${name}" section`,
+			);
+			expect(read(`shims/claude/commands/${name}.md`)).toContain("$ARGUMENTS");
 			const gemini = Bun.TOML.parse(read(`commands/${name}.toml`)) as Record<
 				string,
 				string
@@ -111,6 +113,16 @@ describe("manifests", () => {
 				pkg.version,
 			]);
 		}
+	});
+
+	test("Claude reads its commands from the generated folder", () => {
+		expect(readJson(".claude-plugin/plugin.json").commands).toBe(
+			"./shims/claude/commands/",
+		);
+		// One format per folder: Antigravity converts everything in commands/.
+		expect(listFiles("commands").filter((p) => !p.endsWith(".toml"))).toEqual(
+			[],
+		);
 	});
 
 	test("the marketplace lists this repository root as the plugin", () => {
