@@ -122,13 +122,13 @@ export function buildShims(sources: Sources): Map<string, string> {
 	const rule = `<!-- ${NOTE} -->\n${pointer(commands)}`;
 	const files = new Map<string, string>();
 
-	// Agent Plugins manifest, read by Codex and Antigravity from the repository root.
+	// Agent Plugins manifest, read by Codex and Antigravity from the repository root. Schema 1.0.0 on purpose:
+	// Codex 0.180.0 rejects 1.1.0 (ADR-0009).
 	files.set(
 		"plugin.json",
 		json({
-			$schema: "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+			$schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
 			name: pkg.name,
-			displayName: DISPLAY_NAME,
 			...about,
 		}),
 	);

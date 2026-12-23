@@ -90,9 +90,9 @@ describe("generated shims", () => {
 describe("manifests", () => {
 	const pkg = readJson("package.json");
 
-	test("plugin.json matches the Agent Plugins 1.1.0 schema", () => {
+	test("plugin.json matches the Agent Plugins 1.0.0 schema", () => {
 		const validate = new Ajv2020({ strict: false }).compile(
-			readJson("tests/fixtures/agent-plugins/plugin-1.1.0.schema.json"),
+			readJson("tests/fixtures/agent-plugins/plugin-1.0.0.schema.json"),
 		);
 		validate(readJson("plugin.json"));
 		expect(validate.errors).toBeNull();
