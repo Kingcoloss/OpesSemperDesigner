@@ -15,11 +15,15 @@ export interface SourceFile {
 export interface SkippedFile {
 	readonly path: string;
 	readonly reason: string;
+	/** Build output, not source: listed, but the scan is still complete without it. */
+	readonly generated?: boolean;
 }
 
 export interface ScanReport {
-	/** False when a finding is at or above the threshold. Zero scanned files is not a pass. */
+	/** True only for a complete scan with no finding at or above the threshold. */
 	readonly pass: boolean;
+	/** False when nothing was scanned, or source that holds UI was not read or read only in part. */
+	readonly complete: boolean;
 	readonly threshold: Severity;
 	readonly scanned: number;
 	readonly findings: readonly Finding[];
@@ -45,22 +49,18 @@ export function scanSources(
 			skipped.push({ path: file.path, reason: "unsupported file type" });
 			continue;
 		}
-		if (source.truncated) {
-			skipped.push({
-				path: file.path,
-				reason: "nested deeper than 256 levels; the deeper part was not read",
-			});
-		}
+		if (source.unread) skipped.push({ path: file.path, reason: source.unread });
 		parsed.push(source);
 	}
 	const { findings, suppressed } = evaluateSources(parsed);
 	const counts = Object.fromEntries(
 		SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]),
 	) as Record<Severity, number>;
+	const complete = parsed.length > 0 && skipped.every((s) => s.generated);
 	return {
 		pass:
-			parsed.length > 0 &&
-			!findings.some((f) => failsAt(f.severity, options.threshold)),
+			complete && !findings.some((f) => failsAt(f.severity, options.threshold)),
+		complete,
 		threshold: options.threshold,
 		scanned: parsed.length,
 		findings,
@@ -68,4 +68,14 @@ export function scanSources(
 		skipped,
 		counts,
 	};
+}
+
+/** One word for a report. A finding outranks an incomplete scan: it is certain, and it needs a fix either way. */
+export function scanVerdict(
+	report: ScanReport,
+): "pass" | "fail" | "incomplete" | "nothing" {
+	if (report.scanned === 0) return "nothing";
+	if (report.findings.some((f) => failsAt(f.severity, report.threshold)))
+		return "fail";
+	return report.complete ? "pass" : "incomplete";
 }

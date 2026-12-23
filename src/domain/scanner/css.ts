@@ -1,3 +1,4 @@
+import { HOLE } from "./literal.ts";
 import { splitTopLevel } from "./source.ts";
 
 /**
@@ -47,9 +48,16 @@ const MAX_DEPTH = 256;
 
 export function parseCss(
 	text: string,
-	options: { readonly base?: number; readonly scss?: boolean } = {},
+	options: {
+		readonly base?: number;
+		/** Maps an offset in `text` to the file, for CSS inside a string literal; replaces `base`. */
+		readonly at?: (offset: number) => number;
+		readonly scss?: boolean;
+	} = {},
 ): CssSheet {
-	return new CssReader(text, options.base ?? 0, options.scss ?? false).read();
+	const base = options.base ?? 0;
+	const at = options.at ?? ((offset) => base + offset);
+	return new CssReader(text, at, options.scss ?? false).read();
 }
 
 class CssReader {
@@ -61,7 +69,7 @@ class CssReader {
 
 	constructor(
 		private readonly text: string,
-		private readonly base: number,
+		private readonly at: (offset: number) => number,
 		private readonly scss: boolean,
 	) {}
 
@@ -127,7 +135,7 @@ class CssReader {
 	): CssRule {
 		const rule: CssRule = {
 			selectors,
-			offset: this.base + chunk.start,
+			offset: this.at(chunk.start),
 			declarations: [],
 			applies: [],
 			conditions,
@@ -141,7 +149,7 @@ class CssReader {
 		chunk: Chunk,
 		current: CssRule | undefined,
 	): void {
-		const offset = this.base + chunk.start;
+		const offset = this.at(chunk.start);
 		if (text.startsWith("@")) {
 			const apply = /^@apply\s+([\s\S]*)$/i.exec(text);
 			if (apply?.[1] && current) {
@@ -154,6 +162,14 @@ class CssReader {
 			return;
 		}
 		const colon = text.indexOf(":");
+		// A mixin, `${focusRing};`: kept as a declaration, because it can hold any style.
+		if (text === HOLE)
+			(current?.declarations ?? this.topLevel).push({
+				property: HOLE,
+				value: "",
+				important: false,
+				offset,
+			});
 		if (colon <= 0) return;
 		let value = text.slice(colon + 1).trim();
 		const important = /!\s*important\s*$/i.test(value);

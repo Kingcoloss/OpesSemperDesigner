@@ -4,7 +4,7 @@ import type {
 	SkippedFile,
 	SourceFile,
 } from "../../application/use-cases/scan-sources.ts";
-import { sourceKind } from "../../domain/scanner/source.ts";
+import { isUnreadUi, sourceKind } from "../../domain/scanner/source.ts";
 
 /** Resource caps for one scan (instructions A4.22). Anything over a cap is listed as skipped. */
 export const SCAN_LIMITS = {
@@ -12,6 +12,9 @@ export const SCAN_LIMITS = {
 	maxFiles: 10_000,
 	maxTotalBytes: 64 * 1024 * 1024,
 } as const;
+
+/** Reason for a link; the target can be outside the project, so callers must not offer it to a reader either. */
+export const LINK_NOT_FOLLOWED = "symbolic link not followed";
 
 /** Build output and dependencies; every directory whose name starts with "." is skipped too. */
 const SKIPPED_DIRECTORIES = new Set([
@@ -49,11 +52,16 @@ export function collectSources(
 		seen.add(abs);
 		const path = display(abs);
 		if (!sourceKind(abs)) {
-			if (explicit) out.skipped.push({ path, reason: "unsupported file type" });
+			if (explicit || isUnreadUi(abs))
+				out.skipped.push({ path, reason: "unsupported file type" });
 			return;
 		}
 		if (/\.min\.[a-z]+$/i.test(abs)) {
-			out.skipped.push({ path, reason: "minified file" });
+			out.skipped.push({
+				path,
+				reason: "minified file",
+				generated: !explicit,
+			});
 			return;
 		}
 		if (stat.size > SCAN_LIMITS.maxFileBytes) {
@@ -87,7 +95,7 @@ export function collectSources(
 		if (stat.isSymbolicLink()) {
 			out.skipped.push({
 				path: display(start),
-				reason: "symbolic link not followed",
+				reason: LINK_NOT_FOLLOWED,
 			});
 			continue;
 		}

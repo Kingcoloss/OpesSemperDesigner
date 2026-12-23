@@ -9,6 +9,7 @@ export function toScanJson(report: ScanReport): unknown {
 		tool: { name: SCANNER_TOOL.name, version: SCANNER_TOOL.version },
 		threshold: report.threshold,
 		pass: report.pass,
+		complete: report.complete,
 		scanned: report.scanned,
 		counts: report.counts,
 		findings: report.findings.map(flat),
@@ -16,7 +17,7 @@ export function toScanJson(report: ScanReport): unknown {
 			...flat(s.finding),
 			reason: s.reason,
 		})),
-		skipped: report.skipped,
+		skipped: report.skipped.map(({ path, reason }) => ({ path, reason })),
 	};
 }
 

@@ -87,7 +87,7 @@ export function toSarif(report: ScanReport): unknown {
 					{
 						executionSuccessful: true,
 						toolExecutionNotifications: report.skipped.map((s) => ({
-							level: "note",
+							level: s.generated ? "note" : "warning",
 							message: { text: `Not fully scanned: ${s.path}: ${s.reason}` },
 						})),
 					},

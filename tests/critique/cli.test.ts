@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -175,6 +177,49 @@ describe("opessemper-critique", () => {
 			"app.css",
 		]);
 		expect(remote.code).toBe(2);
+	});
+
+	test("every file given with --source reaches the reviewer, also when the scanner cannot read it", async () => {
+		writeFileSync(join(cwd, "app.js"), "app.innerHTML = `<p>x</p>`;");
+		writeFileSync(join(cwd, "theme.less"), "a{}");
+		writeFileSync(join(cwd, "big.js"), "x".repeat(1024 * 1024 + 1));
+		symlinkSync(join(cwd, "app.js"), join(cwd, "link.js"));
+		const sources = ["page.html", "app.js", "theme.less", "big.js", "link.js"];
+		const { code } = await run([
+			"packet",
+			"page.html",
+			...sources.flatMap((s) => ["--source", s]),
+		]);
+		expect(code).toBe(0);
+		const text = readFileSync(join(dir(), "round-1/packet.md"), "utf8");
+		const listed = text.slice(
+			text.indexOf("Source files"),
+			text.indexOf("Findings the tools already made"),
+		);
+		expect(listed).toContain("- app.js\n");
+		expect(listed).toContain("- theme.less\n");
+		expect(listed).toContain("- big.js\n");
+		// Links are not followed: one could point outside the project.
+		expect(listed).not.toContain("link.js");
+		expect(text).toContain("Not scanned: theme.less (unsupported file type)");
+		answer();
+		expect((await run(["record", "page", "review.json"])).code).toBe(0);
+	});
+
+	test("a large folder does not push a named file off the reviewer's list", async () => {
+		mkdirSync(join(cwd, "lib"));
+		for (let i = 0; i < 201; i++)
+			writeFileSync(join(cwd, "lib", `m${i}.ts`), "export {};");
+		writeFileSync(join(cwd, "z.js"), "f(`<p>x</p>`);");
+		const { stdout } = await run([
+			"packet",
+			"page.html",
+			...["--source", "lib", "--source", "z.js"],
+		]);
+		const text = readFileSync(join(dir(), "round-1/packet.md"), "utf8");
+		expect(text).toContain("- z.js\n");
+		expect(text).toContain("- and 2 more files, not listed");
+		expect(stdout).toContain("2 source files are not listed for the reviewer");
 	});
 
 	test("missing DESIGN.md is PRC-02; a named one must exist", async () => {

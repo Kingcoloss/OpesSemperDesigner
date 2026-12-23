@@ -6,7 +6,10 @@ import {
 import { toSarif } from "../../adapters/reporters/sarif.ts";
 import { toScanJson } from "../../adapters/reporters/scan-json.ts";
 import { formatScanText } from "../../adapters/reporters/scan-text.ts";
-import { scanSources } from "../../application/use-cases/scan-sources.ts";
+import {
+	scanSources,
+	scanVerdict,
+} from "../../application/use-cases/scan-sources.ts";
 import { sourceKind } from "../../domain/scanner/source.ts";
 import {
 	DEFAULT_FAIL_THRESHOLD,
@@ -20,9 +23,11 @@ export const SCAN_USAGE = `Usage:
   opessemper-scan [paths...] [--format text|json|sarif] [--threshold P0|P1|P2|P3]
   opessemper-scan hook [--threshold P0|P1|P2|P3]
 
-Scans CSS, SCSS, HTML, Vue, Svelte, Astro, JSX and TSX files for code-certain tells (default path: .).
+Scans CSS, SCSS, HTML, Vue, Svelte, Astro, JavaScript and TypeScript files (JSX too), with the markup and CSS in their
+strings, for code-certain tells (default path: .).
 "hook" runs as a Claude Code PostToolUse hook: it reads the event on stdin and reports findings in the edited file.
-Exit codes: 0 pass, 1 a finding at or above the threshold (default ${DEFAULT_FAIL_THRESHOLD}), 2 usage error, missing path or nothing to scan.
+Exit codes: 0 pass, 1 a finding at or above the threshold (default ${DEFAULT_FAIL_THRESHOLD}), 2 usage error, missing path, nothing to scan,
+or INCOMPLETE: no such finding, but some UI source was not read.
 Record a deliberate choice on the line above the code: opessemper-ignore RULE-ID: reason`;
 
 export interface ScanCliIo {
@@ -102,7 +107,14 @@ function runScan(options: Options, io: ScanCliIo): number {
 		io.stderr("No supported files were scanned; nothing was checked.");
 		return 2;
 	}
-	return report.pass ? 0 : 1;
+	const verdict = scanVerdict(report);
+	if (verdict === "incomplete") {
+		io.stderr(
+			"Some UI source was not read (see skipped), so this is not a pass. Check those files by eye or scan other paths.",
+		);
+		return 2;
+	}
+	return verdict === "pass" ? 0 : 1;
 }
 
 /** Hook mode always exits 0 unless the input is unusable (exit 1: Claude Code shows it as a hook error). */

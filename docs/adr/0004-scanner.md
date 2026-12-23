@@ -2,6 +2,7 @@
 
 - Status: Accepted (owner confirmed 2026-12-19 on the M3 PR)
 - Date: 2026-12-19
+- Amended by: [ADR-0010](0010-scan-scripts-and-incomplete.md) (scripts are read; an incomplete scan is not a pass)
 - Refs: project instructions B5.3, B1.1, B2, A3.11, A4.22, A4.27; milestone M3; `skills/anti-slop-design/references/tells.md`
 
 ## Context

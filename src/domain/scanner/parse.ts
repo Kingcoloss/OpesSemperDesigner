@@ -1,19 +1,24 @@
 import { type CssDeclaration, type CssSheet, parseCss } from "./css.ts";
+import { HOLE, type LiteralText } from "./literal.ts";
 import {
 	type MarkupAttribute,
+	type MarkupDialect,
 	type MarkupElement,
 	parseMarkup,
+	TOO_DEEP,
 } from "./markup.ts";
 import { LineIndex, type SourceKind, sourceKind } from "./source.ts";
 import { type ClassToken, classTokens } from "./tailwind.ts";
 
 export interface ParsedElement {
 	readonly element: MarkupElement;
-	/** Lower-cased in HTML-like files; as written in JSX, where a capital letter means a component. */
+	/** Lower-cased in HTML; as written in JSX, where a capital letter means a component. */
 	readonly tag: string;
 	readonly classes: readonly ClassToken[];
 	/** Inline style declarations; offsets point at the `style` attribute. */
 	readonly style: readonly CssDeclaration[];
+	/** Written inside a script, where `<url>` can be plain text and not a tag. */
+	readonly inString: boolean;
 }
 
 export interface ParsedSource {
@@ -21,10 +26,11 @@ export interface ParsedSource {
 	readonly kind: SourceKind;
 	readonly text: string;
 	readonly lines: LineIndex;
-	/** The stylesheet itself (CSS/SCSS) or the `<style>` blocks of a template. */
+	/** The stylesheet itself (CSS/SCSS), `<style>` blocks, and CSS in script strings. */
 	readonly sheets: readonly CssSheet[];
 	readonly elements: readonly ParsedElement[];
-	readonly truncated: boolean;
+	/** Why part of the file was not read. */
+	readonly unread: string | undefined;
 }
 
 /** Parses a file the scanner supports; undefined for any other extension. */
@@ -34,37 +40,96 @@ export function parseSource(
 ): ParsedSource | undefined {
 	const kind = sourceKind(path);
 	if (!kind) return undefined;
-	const lines = new LineIndex(text);
-	if (kind === "css" || kind === "scss") {
-		const sheet = parseCss(text, { scss: kind === "scss" });
-		return {
-			path,
-			kind,
+	const out: Collected = { sheets: [], elements: [], unread: undefined };
+	if (kind === "css" || kind === "scss")
+		addSheet(out, parseCss(text, { scss: kind === "scss" }));
+	else
+		addMarkup(
+			out,
 			text,
-			lines,
-			sheets: [sheet],
-			elements: [],
-			truncated: sheet.truncated,
-		};
+			kind === "jsx" || kind === "js" ? kind : "html",
+			(offset) => offset,
+		);
+	return { path, kind, text, lines: new LineIndex(text), ...out };
+}
+
+interface Collected {
+	readonly sheets: CssSheet[];
+	readonly elements: ParsedElement[];
+	unread: string | undefined;
+}
+
+type OffsetMap = (offset: number) => number;
+
+function addSheet(out: Collected, sheet: CssSheet): void {
+	out.sheets.push(sheet);
+	if (sheet.truncated) out.unread ??= TOO_DEEP;
+}
+
+/** Reads markup or a script, then the scripts and string literals in it. `at` maps its offsets to the file. */
+function addMarkup(
+	out: Collected,
+	text: string,
+	dialect: MarkupDialect,
+	at: OffsetMap,
+): void {
+	const doc = parseMarkup(text, dialect);
+	out.unread ??= doc.unread;
+	for (const element of doc.elements) {
+		const attributes = element.attributes.map((a) => ({
+			...a,
+			offset: at(a.offset),
+		}));
+		out.elements.push({
+			element: { ...element, attributes, offset: at(element.offset) },
+			tag: dialect === "jsx" ? element.name : element.name.toLowerCase(),
+			classes: classesOf(attributes),
+			style: inlineStyle(attributes),
+			inString: dialect === "fragment",
+		});
 	}
-	const markup = parseMarkup(text, kind === "jsx" ? "jsx" : "html");
-	const sheets = markup.styles.map((s) =>
-		parseCss(s.text, { base: s.offset, scss: s.scss }),
-	);
-	return {
-		path,
-		kind,
-		text,
-		lines,
-		sheets,
-		elements: markup.elements.map((element) => ({
-			element,
-			tag: kind === "jsx" ? element.name : element.name.toLowerCase(),
-			classes: classesOf(element.attributes),
-			style: inlineStyle(element.attributes),
-		})),
-		truncated: markup.truncated || sheets.some((s) => s.truncated),
-	};
+	for (const style of doc.styles)
+		addSheet(
+			out,
+			parseCss(style.text, {
+				at: (offset) => at(style.offset + offset),
+				scss: style.scss,
+			}),
+		);
+	for (const script of doc.scripts)
+		addMarkup(out, script.text, script.dialect, (offset) =>
+			at(script.offset + offset),
+		);
+	for (const literal of doc.literals)
+		addLiteral(out, literal, (offset) => at(literal.at(offset)));
+}
+
+function addLiteral(out: Collected, literal: LiteralText, at: OffsetMap): void {
+	if (/<[A-Za-z]/.test(literal.text)) {
+		addMarkup(out, literal.text, "fragment", at);
+		return;
+	}
+	if (!literal.text.includes(":")) return;
+	if (!literal.tagged && !literal.text.includes("{")) return;
+	// A mixin on its own line often has no semicolon: `${focusRing}`. Same length, so offsets hold.
+	const css = literal.text.replaceAll(`${HOLE}\n`, `${HOLE};`);
+	const sheet = parseCss(css, { at });
+	addSheet(out, sheet);
+	// A styled component declares its own styles outside any block.
+	if (literal.tagged && sheet.declarations.length > 0)
+		out.sheets.push({
+			rules: [
+				{
+					selectors: ["&"],
+					offset: at(0),
+					declarations: [...sheet.declarations],
+					applies: [],
+					conditions: [],
+				},
+			],
+			declarations: [],
+			truncated: false,
+		});
 }
 
 const STATIC_CLASS = new Set(["class", "className"]);

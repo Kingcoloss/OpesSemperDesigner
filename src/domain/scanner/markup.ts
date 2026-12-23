@@ -1,7 +1,9 @@
+import { HOLE, LiteralBuilder, type LiteralText } from "./literal.ts";
+
 /**
- * A tolerant tag reader for HTML-like templates (HTML, Vue, Svelte, Astro) and JSX/TSX (no dependencies,
- * ADR-0004). It finds start tags with their attributes and `<style>` blocks; it does not build a tree or
- * validate markup. Offsets are absolute in the file.
+ * A tolerant tag reader for HTML-like templates (HTML, Vue, Svelte, Astro) and scripts (no dependencies,
+ * ADR-0004, ADR-0010). It finds start tags with their attributes, `<style>` and `<script>` blocks, and the string
+ * literals of a script; it does not build a tree or validate markup. Offsets are absolute in the text it was given.
  */
 export interface MarkupAttribute {
 	/** Name as written: `onClick`, `@click.stop`, `on:click`, `:class`, `(click)`. */
@@ -27,14 +29,29 @@ export interface StyleBlock {
 	readonly scss: boolean;
 }
 
+export interface ScriptBlock {
+	readonly text: string;
+	readonly offset: number;
+	readonly dialect: MarkupDialect;
+}
+
 export interface MarkupDocument {
 	readonly elements: readonly MarkupElement[];
 	readonly styles: readonly StyleBlock[];
-	/** True when nesting went past the depth limit and the rest of the file was not read. */
-	readonly truncated: boolean;
+	readonly scripts: readonly ScriptBlock[];
+	/** String and template literals of a script; the caller decides which of them hold markup or CSS. */
+	readonly literals: readonly LiteralText[];
+	/** Why part of the text was not read. */
+	readonly unread: string | undefined;
 }
 
-export type MarkupDialect = "html" | "jsx";
+/** `jsx` and `js` are scripts, with and without JSX. `fragment` is HTML inside a script. */
+export type MarkupDialect = "html" | "fragment" | "jsx" | "js";
+
+export const TOO_DEEP =
+	"nested deeper than 256 levels; the deeper part was not read";
+const UNCLOSED_TEMPLATE =
+	"a template string has no end, so the code after it was not read reliably";
 
 const MAX_DEPTH = 256;
 const RAW_TEXT = new Set(["script", "style", "textarea", "title"]);
@@ -79,17 +96,37 @@ export function parseMarkup(
 	dialect: MarkupDialect,
 ): MarkupDocument {
 	const reader = new MarkupReader(text, dialect);
-	let truncated = false;
+	let unread: string | undefined;
 	try {
-		if (dialect === "jsx") reader.js(0, undefined);
-		else reader.html(astroFrontmatterEnd(text));
+		if (dialect === "jsx" || dialect === "js") reader.js(0, undefined);
+		else reader.html(dialect === "html" ? astroFrontmatterEnd(text) : 0);
+		if (reader.unclosedTemplate) unread = UNCLOSED_TEMPLATE;
 	} catch (error) {
 		if (!(error instanceof TooDeep)) throw error;
-		truncated = true;
+		unread = TOO_DEEP;
 	}
 	// A parent is recorded after its attributes, which can hold elements; report in document order.
 	const elements = [...reader.elements].sort((a, b) => a.offset - b.offset);
-	return { elements, styles: reader.styles, truncated };
+	return {
+		elements,
+		styles: reader.styles,
+		scripts: reader.scripts,
+		literals: reader.literals,
+		unread,
+	};
+}
+
+/** What a `<script>` holds, or undefined for data such as JSON. */
+function scriptDialect(tag: MarkupElement): MarkupDialect | undefined {
+	const value = (name: string) =>
+		tag.attributes.find((a) => a.name.toLowerCase() === name)?.value ?? "";
+	const type = value("type").trim().toLowerCase();
+	if (type === "text/babel" || /^[jt]sx$/.test(value("lang"))) return "jsx";
+	if (type === "" || type === "module" || /(java|ecma|type)script/.test(type))
+		return "js";
+	return /template|html|handlebars|mustache/.test(type)
+		? "fragment"
+		: undefined;
 }
 
 function astroFrontmatterEnd(text: string): number {
@@ -101,6 +138,9 @@ function astroFrontmatterEnd(text: string): number {
 class MarkupReader {
 	readonly elements: MarkupElement[] = [];
 	readonly styles: StyleBlock[] = [];
+	readonly scripts: ScriptBlock[] = [];
+	readonly literals: LiteralText[] = [];
+	unclosedTemplate = false;
 	private depth = 0;
 	private lower: string | undefined;
 
@@ -113,6 +153,12 @@ class MarkupReader {
 
 	html(from: number): void {
 		const { text } = this;
+		if (from > 0)
+			this.scripts.push({
+				text: text.slice(0, from),
+				offset: 0,
+				dialect: "js",
+			});
 		let i = from;
 		while (i < text.length) {
 			const lt = text.indexOf("<", i);
@@ -146,6 +192,11 @@ class MarkupReader {
 						offset: i,
 						scss: lang?.value === "scss",
 					});
+				} else if (lower === "script" && this.dialect === "html") {
+					// A script inside a string is not read: a browser does not run one set through innerHTML.
+					const dialect = scriptDialect(tag.element);
+					if (dialect)
+						this.scripts.push({ text: text.slice(i, end), offset: i, dialect });
 				}
 				i = end;
 			}
@@ -165,6 +216,7 @@ class MarkupReader {
 		let spread = false;
 		let j = from + 1 + name.length;
 		let selfClosing = false;
+		let closed = false;
 		while (j < text.length) {
 			const ch = text[j] as string;
 			if (/\s/.test(ch)) {
@@ -173,11 +225,13 @@ class MarkupReader {
 			}
 			if (ch === ">") {
 				j++;
+				closed = true;
 				break;
 			}
 			if (ch === "/" && text[j + 1] === ">") {
 				j += 2;
 				selfClosing = true;
+				closed = true;
 				break;
 			}
 			if (ch === "{") {
@@ -199,6 +253,8 @@ class MarkupReader {
 				j++;
 				continue;
 			}
+			// `<div ${attributes}>` can add any attribute, like a spread.
+			if (attrName.includes(HOLE)) spread = true;
 			const offset = j;
 			j += attrName.length;
 			while (/\s/.test(text[j] ?? "")) j++;
@@ -240,7 +296,8 @@ class MarkupReader {
 			}
 		}
 		const element: MarkupElement = { name, attributes, spread, offset: from };
-		this.elements.push(element);
+		// A tag left open at the end of a string can still receive attributes, so nothing about it is certain.
+		if (closed || this.dialect !== "fragment") this.elements.push(element);
 		return { element, end: j, selfClosing };
 	}
 
@@ -280,6 +337,28 @@ class MarkupReader {
 		let depth = 0;
 		let prev = "";
 		let word = "";
+		// The literal being joined with `+` at each bracket depth.
+		const joined: (LiteralBuilder | undefined)[] = [];
+		const finish = () => {
+			const literal = joined[depth];
+			if (literal) this.literals.push(literal.build());
+			joined[depth] = undefined;
+		};
+		const expression = () => {
+			const literal = joined[depth];
+			if (literal) literal.pendingHole = true;
+		};
+		/** The builder for a literal at `offset`: the open one after a `+`, or a new one. */
+		const literalAt = (offset: number, tagged: boolean): LiteralBuilder => {
+			let literal = joined[depth];
+			if (!literal || prev !== "+" || tagged) {
+				finish();
+				literal = new LiteralBuilder(tagged);
+				joined[depth] = literal;
+			} else if (literal.pendingHole) literal.hole(offset);
+			literal.pendingHole = false;
+			return literal;
+		};
 		while (i < text.length) {
 			const ch = text[i] as string;
 			const next = text[i + 1] ?? "";
@@ -298,19 +377,25 @@ class MarkupReader {
 				continue;
 			}
 			if (ch === '"' || ch === "'") {
-				i = stringEnd(text, i);
+				const end = stringEnd(text, i);
+				literalAt(i, false).raw(text, i + 1, end - 1);
+				i = end;
 				prev = "a";
 				word = "";
 				continue;
 			}
 			if (ch === "`") {
-				i = this.template(i);
+				// After a name, a call or type arguments the template is tagged: styled.div<Props>`...`.
+				const tagged =
+					(prev === "a" && !REGEX_KEYWORDS.has(word)) || text[i - 1] === ">";
+				i = this.template(i, literalAt(i, tagged));
 				prev = "a";
 				word = "";
 				continue;
 			}
 			if (/[\w$]/.test(ch)) {
 				const match = matchAt(IDENTIFIER, text, i) ?? ch;
+				expression();
 				word = match;
 				prev = "a";
 				i += match.length;
@@ -321,6 +406,7 @@ class MarkupReader {
 				OPERATOR_BEFORE_EXPRESSION.includes(prev) ||
 				REGEX_KEYWORDS.has(word);
 			if (ch === "/" && expressionStart) {
+				expression();
 				i = regexEnd(text, i);
 				prev = "a";
 				word = "";
@@ -328,6 +414,7 @@ class MarkupReader {
 			}
 			if (
 				ch === "<" &&
+				this.dialect === "jsx" &&
 				expressionStart &&
 				prev !== "<" &&
 				(/[A-Za-z]/.test(next) || next === ">") &&
@@ -339,27 +426,39 @@ class MarkupReader {
 				continue;
 			}
 			word = "";
-			if (ch === "{" || ch === "(" || ch === "[") depth++;
-			else if (ch === "}" || ch === ")" || ch === "]") {
+			if (ch === "{" || ch === "(" || ch === "[") {
+				expression();
+				depth++;
+			} else if (ch === "}" || ch === ")" || ch === "]") {
+				finish();
 				if (depth === 0 && ch === terminator) return i + 1;
 				depth = Math.max(0, depth - 1);
-			}
+			} else if (ch !== "+" && ch !== ".") finish();
 			prev = ch === ")" || ch === "]" ? "a" : ch;
 			i++;
 		}
+		for (; depth >= 0; depth--) finish();
 		return text.length;
 	}
 
-	private template(open: number): number {
+	private template(open: number, literal: LiteralBuilder): number {
 		const { text } = this;
 		let i = open + 1;
+		let from = i;
 		while (i < text.length) {
 			const ch = text[i];
 			if (ch === "\\") i += 2;
-			else if (ch === "`") return i + 1;
-			else if (ch === "$" && text[i + 1] === "{") i = this.js(i + 2, "}");
-			else i++;
+			else if (ch === "`") {
+				literal.raw(text, from, i);
+				return i + 1;
+			} else if (ch === "$" && text[i + 1] === "{") {
+				literal.raw(text, from, i);
+				literal.hole(i);
+				i = this.js(i + 2, "}");
+				from = i;
+			} else i++;
 		}
+		this.unclosedTemplate = true;
 		return text.length;
 	}
 

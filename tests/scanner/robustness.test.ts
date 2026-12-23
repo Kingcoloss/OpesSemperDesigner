@@ -21,6 +21,13 @@ const HOSTILE: readonly [string, string, string][] = [
 		"t.css",
 		`${":is(".repeat(N)}a${")".repeat(N)}{outline:none}`,
 	],
+	["nested template literals in a script", "v.js", `x = \`${"${`".repeat(N)}`],
+	["nested brackets around strings", "w.ts", `${"('<a>' + ".repeat(N)}`],
+	[
+		"nested template scripts",
+		"n.html",
+		'<script type="text/template">'.repeat(N / 2),
+	],
 	["unterminated everything", "u.html", `<a href="${"<".repeat(N)}{\`/*`],
 ];
 
@@ -50,6 +57,17 @@ describe("hostile input", () => {
 			"p.html",
 			`${"<!---->".repeat(150_000)}<div onclick="go()">a</div>`,
 		],
+		[
+			"many short strings and one late escape",
+			"m.js",
+			`${"f('<p>');".repeat(100_000)}'\\n'`,
+		],
+		[
+			"one long chain of joined strings",
+			"j.js",
+			`x = ${"'<i>' + y + ".repeat(60_000)}'\\n'`,
+		],
+		["one long escaped string", "e.js", `x = "${'\\"<b>'.repeat(150_000)}"`],
 	])("%s is scanned in linear time", (_label, path, text) => {
 		const started = performance.now();
 		scanSources([{ path, text }], { threshold: "P1" });

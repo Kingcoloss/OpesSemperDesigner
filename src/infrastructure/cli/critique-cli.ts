@@ -18,7 +18,10 @@ import {
 	GoogleDesignMdReader,
 	LIMITS,
 } from "../../adapters/design-contract/google-design-md.ts";
-import { formatPacket } from "../../adapters/reporters/critique-packet.ts";
+import {
+	formatPacket,
+	MAX_SOURCES,
+} from "../../adapters/reporters/critique-packet.ts";
 import {
 	formatCritiqueText,
 	parseCritiqueJson,
@@ -43,7 +46,7 @@ import { MAX_ROUNDS } from "../../domain/critique/rubric.ts";
 import { DEFAULT_FAIL_THRESHOLD } from "../../domain/severity.ts";
 import { parseLocalUrl } from "../../domain/visual/local-url.ts";
 import { safeStem, urlStem } from "../fs/output-paths.ts";
-import { collectSources } from "../fs/source-files.ts";
+import { collectSources, LINK_NOT_FOLLOWED } from "../fs/source-files.ts";
 import {
 	captureVisual,
 	type LauncherFactory,
@@ -173,6 +176,16 @@ async function packet(
 					DEFAULT_FAIL_THRESHOLD,
 				),
 	);
+	// The reviewer reads what the scanner could not, or a page whose UI sits in such a file can never be scored.
+	const named = new Set(args.sources.map((s) => displayPath(io.cwd, s)));
+	const readable = [
+		...collected.files,
+		...collected.skipped.filter((s) => s.reason !== LINK_NOT_FOLLOWED),
+	].map((f) => f.path);
+	const sources = [
+		...readable.filter((path) => named.has(path)),
+		...readable.filter((path) => !named.has(path)),
+	];
 	const packetId = randomUUID();
 	const step = openRound(previous, {
 		name,
@@ -191,7 +204,7 @@ async function packet(
 			target: targetId,
 			evidence,
 			screenshots: visual.screenshots,
-			sources: collected.files.map((f) => f.path),
+			sources,
 			...(design === undefined ? {} : { contract: design }),
 		}),
 	);
@@ -202,6 +215,11 @@ async function packet(
 			`packet for round ${round} of ${MAX_ROUNDS}: ${shown}`,
 			`tool findings: ${evidence.findings.length}`,
 			...evidence.gaps.map((g) => `blocks a pass: ${g}`),
+			...(sources.length > MAX_SOURCES
+				? [
+						`${sources.length - MAX_SOURCES} source files are not listed for the reviewer. If they hold UI, pass a narrower --source.`,
+					]
+				: []),
 			"Give only this file to a reviewer with a fresh context (a new subagent or session), with no notes of your own.",
 			`Save the JSON reply, then run: opessemper-critique record ${name} <review.json>`,
 		].join("\n"),
