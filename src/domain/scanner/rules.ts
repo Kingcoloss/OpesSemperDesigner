@@ -11,6 +11,7 @@ import {
 	specificity,
 } from "./css.ts";
 import { readDirectives, suppressing } from "./ignore.ts";
+import { HOLE } from "./literal.ts";
 import type { MarkupAttribute } from "./markup.ts";
 import type { ParsedElement, ParsedSource } from "./parse.ts";
 import { splitTopLevel } from "./source.ts";
@@ -114,7 +115,8 @@ function toFinding(item: Raw): Finding {
 		ruleId: rule.id,
 		tier: rule.tier,
 		severity,
-		message: `${item.message}${raised}`,
+		// biome-ignore lint/suspicious/noTemplateCurlyInString: shown to the user as written in their code
+		message: `${item.message}${raised}`.replaceAll(HOLE, "${…}"),
 		fix: rule.fix,
 		location: { file: item.source.path, line, column },
 	};
@@ -208,7 +210,8 @@ function buildContext(sources: readonly ParsedSource[]): Context {
 				reducedMotionReset = true;
 			}
 		}
-		if (source.elements.some(isLiveRegion)) liveRegion = true;
+		if (source.elements.some(isLiveRegion) || SCRIPTED_LIVE.test(source.text))
+			liveRegion = true;
 	}
 	return {
 		replacements,
@@ -271,6 +274,8 @@ function outlineRules(
 			isOutlineRemovalUtility(a.token.utility),
 		);
 		if (!removal && !applied) continue;
+		// `${focusRing}` in the same block can hold the replacement.
+		if (rule.declarations.some((d) => d.property === HOLE)) continue;
 		const sameBlock =
 			rule.declarations.some(
 				(d) => !d.property.startsWith("outline") && isFocusIndicator(d),
@@ -407,7 +412,10 @@ function attribute(
 			.replace(/^\[(attr\.)?(.+)\]$/, "$2")
 			.toLowerCase();
 		if (plain !== name) continue;
-		const dynamic = a.kind === "expression" || plain !== a.name.toLowerCase();
+		const dynamic =
+			a.kind === "expression" ||
+			plain !== a.name.toLowerCase() ||
+			a.value?.includes(HOLE) === true;
 		return { value: a.value, dynamic };
 	}
 	return undefined;
@@ -656,6 +664,7 @@ const TIMING_KEYWORD =
 
 function isMotion(d: CssDeclaration): boolean {
 	const value = d.value.toLowerCase().trim();
+	if (value === HOLE) return false;
 	switch (d.property) {
 		case "animation":
 		case "animation-name":
@@ -753,6 +762,9 @@ const STREAMING: readonly {
 	{ pattern: /\bstream\s*:\s*true\b/, label: "stream: true" },
 ];
 
+/** A live region that a script sets on an element it made. */
+const SCRIPTED_LIVE = /\.ariaLive\s*=|\.setAttribute\(\s*["']aria-live["']/;
+
 function isLiveRegion(el: ParsedElement): boolean {
 	if (el.tag === "output") return true;
 	const attrs = el.element.attributes;
@@ -771,7 +783,10 @@ function streamingRule(
 	context: Context,
 	raw: Raw[],
 ): void {
-	if (context.liveRegion || source.elements.length === 0) return;
+	const rendersText = source.elements.some(
+		(el) => !el.inString || STATIC_CLICKABLE.has(el.tag),
+	);
+	if (context.liveRegion || !rendersText) return;
 	let first: { index: number; label: string } | undefined;
 	for (const { pattern, label } of STREAMING) {
 		const match = pattern.exec(source.text);

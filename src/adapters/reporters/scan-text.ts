@@ -1,5 +1,15 @@
-import type { ScanReport } from "../../application/use-cases/scan-sources.ts";
+import {
+	type ScanReport,
+	scanVerdict,
+} from "../../application/use-cases/scan-sources.ts";
 import { SEVERITIES } from "../../domain/severity.ts";
+
+const VERDICT = {
+	pass: "PASS",
+	fail: "FAIL",
+	incomplete: "INCOMPLETE",
+	nothing: "NOTHING SCANNED",
+} as const;
 
 /** Human-readable report: one block per finding, then a summary line that states what was not scanned. */
 export function formatScanText(report: ScanReport): string {
@@ -13,10 +23,8 @@ export function formatScanText(report: ScanReport): string {
 	}
 	for (const s of report.skipped) lines.push(`skipped ${s.path}: ${s.reason}`);
 	const counts = SEVERITIES.map((s) => `${s} ${report.counts[s]}`).join(", ");
-	const verdict =
-		report.scanned === 0 ? "NOTHING SCANNED" : report.pass ? "PASS" : "FAIL";
 	lines.push(
-		`${verdict} (threshold ${report.threshold}): ${report.scanned} file${report.scanned === 1 ? "" : "s"} scanned; ${counts}; ${report.suppressed.length} suppressed by ignore comments; ${report.skipped.length} skipped.`,
+		`${VERDICT[scanVerdict(report)]} (threshold ${report.threshold}): ${report.scanned} file${report.scanned === 1 ? "" : "s"} scanned; ${counts}; ${report.suppressed.length} suppressed by ignore comments; ${report.skipped.length} skipped.`,
 	);
 	return lines.join("\n");
 }

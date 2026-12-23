@@ -17,7 +17,8 @@ opessemper-critique report page --format json                  # schema: schemas
    `.opessemper/critique/<name>/round-N/packet.md` with the rubric, the tell list, the findings and the paths to open.
    `<name>` comes from the page or URL, or from `--name`.
 2. **You (or your agent)** give only that file to a reviewer with a fresh context: a new subagent, or a new session.
-   Add no notes. The reviewer must be able to open images.
+   Add no notes. The reviewer must be able to open images. The packet lists every file you give with `--source`, also
+   one the scanner cannot read, except symbolic links. It lists at most 200 paths, files you name one by one first.
 3. **The reviewer** replies with one JSON object (`schemas/design-review.v1.schema.json`). Save it to a file.
 4. **`record`** validates and scores it, and prints the next step. A reply that does not fit is refused with the
    reasons, and uses no round.

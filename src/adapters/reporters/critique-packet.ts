@@ -6,7 +6,8 @@ import {
 import { DIMENSIONS, SCALE } from "../../domain/critique/rubric.ts";
 import { REVIEWER_TELLS } from "../../domain/critique/tells.ts";
 
-const MAX_SOURCES = 50;
+/** Paths listed for the reviewer. Named files come first, so a large folder cannot push them out. */
+export const MAX_SOURCES = 200;
 
 export interface PacketInput {
 	readonly packetId: string;

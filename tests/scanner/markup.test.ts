@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseMarkup } from "../../src/domain/scanner/markup.ts";
+import { parseMarkup, TOO_DEEP } from "../../src/domain/scanner/markup.ts";
 
 const names = (text: string, dialect: "html" | "jsx") =>
 	parseMarkup(text, dialect).elements.map((e) => e.name);
@@ -48,7 +48,7 @@ describe("JSX", () => {
 	test("stops at the depth limit and reports it", () => {
 		const deep = `${"<div>".repeat(300)}x${"</div>".repeat(300)}`;
 		const doc = parseMarkup(`const a = ${deep};`, "jsx");
-		expect(doc.truncated).toBe(true);
+		expect(doc.unread).toBe(TOO_DEEP);
 	});
 });
 
