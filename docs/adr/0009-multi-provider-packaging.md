@@ -1,6 +1,6 @@
 # ADR-0009: One repository root as the plugin for every provider
 
-- Status: Proposed (the owner chose "packaging only" on 2026-12-23; the rest is confirmed by merging)
+- Status: Accepted (the owner chose "packaging only" on 2026-12-23 and approved the merge on 2026-12-25)
 - Date: 2026-12-23
 - Refs: project instructions B5.7, A1.2, A4.21, A4.24, A5.36; ADR-0002; milestone M6
 
