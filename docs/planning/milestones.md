@@ -16,7 +16,7 @@ until the public API is declared.
 | M4  | Visual verification               | Headless-Chrome screenshots at 390/768/1280/1440 px; reports "incomplete" when rendering is unavailable (B5.4)                                                        | 0.4.0          | Done        |
 | M5  | Critique and commands             | Fresh-context reviewer / scored rubric (max 3 rounds); commands shape, critique, audit, polish, bolder, quieter (B5.5, B5.6)                                          | 0.5.0          | Done        |
 | M6  | Multi-provider packaging          | Shims and manifests (Claude plugin, Codex, AGENTS.md, .cursor/rules, .gemini/, .windsurfrules), `npx skills add` (B5.7); no provider API adapters (owner, 2026-12-23) | 0.6.0          | Done        |
-| M7  | Self-evaluation and first release | Eval set (domain x platform), before/after screenshots, scanner with vs without skill, SBOM, provenance, Scorecard, OpenSSF badge (B5.8, A3, A4.24)                   | 0.7.0          | Not started |
+| M7  | Self-evaluation and first release | Eval set (domain x platform), before/after screenshots, scanner with vs without skill, SBOM, provenance, Scorecard, OpenSSF badge (B5.8, A3, A4.24)                   | 0.7.0          | In progress |
 
 ## Stages after the last feature
 

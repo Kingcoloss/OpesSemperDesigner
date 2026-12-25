@@ -36,7 +36,8 @@
 		"smoke:node": "node ./scripts/node-smoke.mjs",
 		"check": "biome check . && tsc --noEmit && bun test && bun run build && node ./scripts/node-smoke.mjs && bun run conformance",
 		"conformance": "bun ./scripts/design-md-conformance.ts",
-		"shims": "bun ./scripts/generate-shims.ts"
+		"shims": "bun ./scripts/generate-shims.ts",
+		"eval": "bun ./scripts/eval/main.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

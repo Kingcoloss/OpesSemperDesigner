@@ -19,12 +19,13 @@
 			"!shims/**",
 			"!plugin.json",
 			"!.claude-plugin/**",
-			"!gemini-extension.json"
+			"!gemini-extension.json",
+			"!evals/**"
 		]
 	},
 	"linter": {
 		"enabled": true,
-		"includes": ["**", "!tests/fixtures/**"],
+		"includes": ["**", "!tests/fixtures/**", "!evals/**"],
 		"rules": {
 			"preset": "recommended"
 		}
