@@ -4,8 +4,8 @@ name: anti-slop-design
 description: Use when designing, building, restyling, auditing or critiquing any user interface (web page, app screen, component, dashboard, chat or AI surface) so it carries product-specific design choices instead of unexamined AI defaults and meets an accessibility floor. Triggers on requests such as "design", "build a landing page", "make this look better", "audit this UI", "critique", "polish", "make it bolder", "make it quieter", "does this look generated".
 license: Apache-2.0
 metadata:
-version: "0.1.0"
-spec: "Agent Skills"
+  version: "0.1.0"
+  spec: "Agent Skills"
 ---
 
 # Anti-slop UI design

@@ -1,0 +1,19 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "opessemper-designer",
+	"version": "0.0.1",
+	"description": "Multi-provider agent plugins for anti-slop UX/UI design.",
+	"author": {
+		"name": "Kingcoloss"
+	},
+	"homepage": "https://github.com/Kingcoloss/OpesSemperDesigner",
+	"repository": "https://github.com/Kingcoloss/OpesSemperDesigner",
+	"license": "Apache-2.0",
+	"keywords": [
+		"design",
+		"ui",
+		"ux",
+		"accessibility",
+		"agent-skills"
+	]
+}

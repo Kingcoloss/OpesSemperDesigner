@@ -35,7 +35,8 @@
 		"build": "bun build ./src/index.ts ./src/infrastructure/cli/main.ts ./src/infrastructure/cli/scan-main.ts ./src/infrastructure/cli/visual-main.ts ./src/infrastructure/cli/critique-main.ts --root ./src --outdir ./dist --target node --external playwright-core",
 		"smoke:node": "node ./scripts/node-smoke.mjs",
 		"check": "biome check . && tsc --noEmit && bun test && bun run build && node ./scripts/node-smoke.mjs && bun run conformance",
-		"conformance": "bun ./scripts/design-md-conformance.ts"
+		"conformance": "bun ./scripts/design-md-conformance.ts",
+		"shims": "bun ./scripts/generate-shims.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
