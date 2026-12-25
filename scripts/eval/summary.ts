@@ -36,6 +36,49 @@ export interface PluginEvalRun {
 	}[];
 }
 
+/** Joins rounds of the same suite. Rounds keep the arms balanced when a spending cap stops the work early. */
+export function mergeResults(
+	results: readonly PluginEvalResult[],
+): PluginEvalResult {
+	const [first] = results;
+	if (!first) throw new Error("no result file");
+	for (const r of results) {
+		if (r.schemaVersion !== 1)
+			throw new Error("unknown claude plugin eval schemaVersion");
+		if (r.claudeVersion !== first.claudeVersion)
+			throw new Error("the rounds used different Claude Code versions");
+	}
+	const names = [
+		...new Set(results.flatMap((r) => r.cases.map((c) => c.name))),
+	];
+	const runs = (name: string, arm: Arm) =>
+		results.flatMap(
+			(r) => r.cases.find((c) => c.name === name)?.arms[arm] ?? [],
+		);
+	const reasons = results.flatMap((r) =>
+		r.partial ? [r.partialReason ?? "unknown"] : [],
+	);
+	return {
+		schemaVersion: 1,
+		claudeVersion: first.claudeVersion,
+		startedAt: first.startedAt,
+		costUsd: results.reduce((n, r) => n + r.costUsd, 0),
+		...(reasons.length > 0
+			? { partial: true, partialReason: reasons.join(", ") }
+			: {}),
+		cases: names.map((name) => {
+			const without = runs(name, "without");
+			return {
+				name,
+				arms: {
+					with: runs(name, "with"),
+					...(without.length > 0 ? { without } : {}),
+				},
+			};
+		}),
+	};
+}
+
 /** One generated page. The reviewer only ever sees `id`, never the case, the arm or the run. */
 export interface Page {
 	readonly id: string;

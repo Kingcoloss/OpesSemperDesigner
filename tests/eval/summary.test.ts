@@ -3,6 +3,7 @@ import {
 	type EvalSummary,
 	formatSummary,
 	measurePage,
+	mergeResults,
 	type Page,
 } from "../../scripts/eval/summary.ts";
 import type {
@@ -66,6 +67,47 @@ function critique(
 		],
 	};
 }
+
+describe("mergeResults", () => {
+	const round = (score: number, partial = false) => ({
+		schemaVersion: 1 as const,
+		claudeVersion: "2.1.358",
+		startedAt: "2026-12-25T00:00:00Z",
+		costUsd: 2,
+		...(partial ? { partial, partialReason: "cost_ceiling" } : {}),
+		cases: [
+			{
+				name: "support-chat",
+				arms: {
+					with: [
+						{
+							score,
+							turns: 1,
+							costUsd: 1,
+							durationSeconds: 1,
+							error: null,
+							graders: [],
+						},
+					],
+				},
+			},
+		],
+	});
+
+	test("joins the runs of every round and adds the cost", () => {
+		const merged = mergeResults([round(1), round(0, true)]);
+		expect(merged.cases[0]?.arms.with?.map((r) => r.score)).toEqual([1, 0]);
+		expect(merged.cases[0]?.arms.without).toBeUndefined();
+		expect(merged.costUsd).toBe(4);
+		expect(merged.partialReason).toBe("cost_ceiling");
+	});
+
+	test("refuses rounds of different Claude Code versions", () => {
+		expect(() =>
+			mergeResults([round(1), { ...round(1), claudeVersion: "3.0.0" }]),
+		).toThrow("different Claude Code versions");
+	});
+});
 
 describe("measurePage", () => {
 	test("uses the reviewer's own scores and separates tool from reviewer findings", () => {

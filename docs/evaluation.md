@@ -26,22 +26,27 @@ MAKER=claude-sonnet-5-6
 OUT=.opessemper/eval/$(date +%F)
 mkdir -p "$OUT"
 
-# 1. With and without the plugin. Write and Edit only: no shell, no network.
-claude plugin eval . --trust-plugin --tag design safety trigger --allow-tools Write Edit --runs 1 \
-  --model $MAKER --judge-model claude-sonnet-5-6 --max-cost-usd 20 --keep-temp --no-publish --json "$OUT/runs.json"
+# 1. With and without the plugin, one round at a time, so that a cap never leaves the arms unbalanced.
+#    Write and Edit only: no shell, no network. Stop after fewer rounds if the budget does not allow three.
+for ROUND in 1 2 3; do
+  claude plugin eval . --trust-plugin --tag design safety trigger --allow-tools Write Edit --runs 1 -j 3 \
+    --model $MAKER --judge-model claude-sonnet-5-6 --max-cost-usd 15 --keep-temp --no-publish \
+    --json "$OUT/round-$ROUND.json"
+done
 
 # 2. The slash commands, with the plugin only.
-claude plugin eval . --trust-plugin --tag command --ablation none --allow-tools Write Edit --runs 1 \
-  --model $MAKER --judge-model claude-sonnet-5-6 --max-cost-usd 5 --no-publish --json "$OUT/commands.json"
+claude plugin eval . --trust-plugin --tag command --ablation none --allow-tools Write Edit --runs 3 -j 3 \
+  --model $MAKER --judge-model claude-sonnet-5-6 --max-cost-usd 4 --keep-temp --no-publish --json "$OUT/commands.json"
 
 # 3. Measure the pages, have each one scored blind, write the summary.
-bun run eval collect "$OUT/runs.json" "$OUT/pages"
-bun run eval review "$OUT/pages" --model claude-opus-5-6 --max-usd 10
+bun run eval collect "$OUT/pages" "$OUT"/round-*.json "$OUT/commands.json"
+bun run eval review "$OUT/pages" --model claude-opus-5-6 --max-usd 18
 bun run eval report "$OUT/pages" --maker $MAKER
 ```
 
+The caps add up to 67 USD at list price. A cap is checked before each run starts, so runs in flight can go over it.
 The last step writes `results.md` and `results.json`. `--keep-temp` leaves the workspaces of the runs in your temporary
-folder; step 1 prints their paths, and you can delete them after step 3.
+folder; steps 1 and 2 print their paths, and you can delete them after step 3.
 
 ## What is measured
 

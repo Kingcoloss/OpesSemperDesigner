@@ -28,13 +28,14 @@ import {
 	type Arm,
 	formatSummary,
 	measurePage,
+	mergeResults,
 	type Page,
 	type PluginEvalResult,
 	type ReviewCall,
 } from "./summary.ts";
 
 const USAGE = `Usage:
-  bun scripts/eval/main.ts collect <aggregate.json> <out-dir>
+  bun scripts/eval/main.ts collect <out-dir> <aggregate.json>...
   bun scripts/eval/main.ts review <out-dir> --model <id> --max-usd <n>
   bun scripts/eval/main.ts report <out-dir> --maker <id>`;
 
@@ -133,14 +134,26 @@ function serve(site: string, files: readonly string[]) {
 	});
 }
 
-async function collect(resultFile: string, out: string): Promise<void> {
-	const result = readJson<PluginEvalResult>(resultFile);
-	if (result.schemaVersion !== 1)
-		throw new Error("unknown claude plugin eval schemaVersion");
+/** Only design cases are scored as pages; the others are judged by their graders. */
+const isDesignCase = (name: string) =>
+	/^tags: \[design\b/m.test(
+		readFileSync(
+			join(import.meta.dir, "../../evals", name, "prompt.md"),
+			"utf8",
+		),
+	);
+
+async function collect(
+	out: string,
+	resultFiles: readonly string[],
+): Promise<void> {
+	const result = mergeResults(
+		resultFiles.map((file) => readJson<PluginEvalResult>(file)),
+	);
 	mkdirSync(out, { recursive: true });
 	writeJson(join(out, "plugin-eval.json"), result);
 	const pages: Page[] = [];
-	for (const c of result.cases) {
+	for (const c of result.cases.filter((c) => isDesignCase(c.name))) {
 		for (const arm of ["with", "without"] as const satisfies readonly Arm[]) {
 			for (const [i, run] of (c.arms[arm] ?? []).entries()) {
 				const label = `${c.name} ${arm} ${i + 1}`;
@@ -350,7 +363,10 @@ const model = flag("--model");
 const maxUsd = Number(flag("--max-usd"));
 const maker = flag("--maker");
 if (command === "collect" && first && rest[0]) {
-	await collect(resolve(first), resolve(rest[0]));
+	await collect(
+		resolve(first),
+		rest.map((file) => resolve(file)),
+	);
 } else if (command === "review" && first && model && maxUsd > 0) {
 	await review(resolve(first), model, maxUsd);
 } else if (command === "report" && first && maker) {
