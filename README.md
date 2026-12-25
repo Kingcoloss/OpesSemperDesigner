@@ -88,6 +88,7 @@ See [docs/critique.md](docs/critique.md) ([ADR-0008](docs/adr/0008-critique-and-
 - [Install guide](docs/install.md)
 - [Milestones](docs/planning/milestones.md), [plan](docs/planning/plan.md), [severity scale](docs/planning/severity.md)
 - [Scanner guide](docs/scanner.md), [visual check guide](docs/visual.md), [critique guide](docs/critique.md)
+- [Evaluation guide](docs/evaluation.md)
 - [Architecture](src/README.md) and [ADRs](docs/adr/)
 - [GRC reports](docs/grc/reports/) (M0 to M4; the next one follows the last feature) and [security policy](SECURITY.md)
 

@@ -114,3 +114,6 @@ dist
 
 # opessemper-visual screenshots (default --out)
 .opessemper/
+
+# claude plugin eval output; recorded runs are copied to docs/eval
+evals/results/
